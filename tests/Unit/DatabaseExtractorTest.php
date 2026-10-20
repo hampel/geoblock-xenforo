@@ -1,5 +1,7 @@
 <?php namespace Tests\Unit;
 
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Hampel\Geoblock\Maxmind\DatabaseExtractor;
 use Tests\TestCase;
@@ -187,6 +189,45 @@ class DatabaseExtractorTest extends TestCase
 		$this->extractor->updateDatabase('key_foo', $this->dest);
 
 		$this->assertFalse($this->app()->fs()->has($this->dest));
+	}
+
+	/**
+	 * The license key is a query parameter of the download URL, and Guzzle ends a transport
+	 * failure's message with "for <the full URL>" - so without redaction a DNS failure, a refused
+	 * connection, a timeout or an expired certificate writes the key verbatim into the server error
+	 * log. Measured against XF's reader before this was written: the message really does carry the
+	 * whole URL.
+	 *
+	 * Asserted on the logged message rather than on the return value, because the download failing
+	 * is correct behaviour here and the defect was only ever in what got written down.
+	 */
+	public function test_the_license_key_is_never_written_to_the_error_log()
+	{
+		$key = 'key_that_must_not_be_logged';
+
+		$failure = new ConnectException(
+			'cURL error 60: SSL certificate problem (see https://curl.se/x) for '
+				. "https://example.com/app/geoip_download?edition_id=GeoLite2-Country&license_key={$key}&suffix=tar.gz",
+			new Request('GET', 'https://example.com/app/geoip_download')
+		);
+
+		// XF's reader walks the resolved addresses for an untrusted URL, so it may attempt the
+		// request more than once; queue enough failures that the mock does not run dry.
+		$this->fakesErrors();
+		$this->fakesHttp([$failure, $failure, $failure, $failure], true);
+
+		$this->extractor->updateDatabase($key, $this->dest);
+
+		$logged = '';
+		foreach ($this->getErrors() AS $error)
+		{
+			$logged .= is_string($error) ? $error : ($error['message'] ?? '');
+		}
+
+		$this->assertStringNotContainsString($key, $logged,
+			'the license key must not reach the server error log');
+		$this->assertStringContainsString('license_key=***', $logged,
+			'the rest of the URL is still worth logging, so the parameter should be redacted rather than dropped');
 	}
 
 	public function test_leaves_an_existing_database_alone_when_the_download_fails()

@@ -80,11 +80,33 @@ class DatabaseExtractor
 	{
 		if(!$this->app->http()->reader()->getUntrusted($source, [], $dest, [], $error))
 		{
-			\XF::logError('Geoblock: ' . $error);
+			\XF::logError('Geoblock: ' . $this->redactLicenseKey($error));
 			return false;
 		}
 
 		return true;
+	}
+
+	/**
+	 * Remove the license key from anything on its way to the server error log.
+	 *
+	 * The key is a query parameter of the download URL, and Guzzle ends a transport failure's
+	 * message with "for <the full URL>" - so a DNS failure, a refused connection, a timeout or a
+	 * bad certificate during the weekly cron would otherwise write the key verbatim into
+	 * xf_error_log, where any administrator can read it and from where an add-on that mirrors the
+	 * error log would forward it. Listener::adminApiRedaction() declares this key as the add-on's
+	 * only secret; this is the other route out, and it has to be closed here rather than there.
+	 *
+	 * Matched on the parameter name rather than on the key's value, so it still redacts when the
+	 * value is not to hand and keeps working if the download URL changes shape.
+	 *
+	 * @param string|null $message
+	 *
+	 * @return string
+	 */
+	protected function redactLicenseKey($message)
+	{
+		return preg_replace('/(license_key=)[^&\s]*/i', '$1***', (string) $message);
 	}
 
 	protected function buildDownloadUrl($licenseKey)
