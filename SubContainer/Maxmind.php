@@ -4,6 +4,7 @@ use GeoIp2\Database\Reader;
 use GeoIp2\Exception\GeoIp2Exception;
 use Hampel\Geoblock\IpGeo;
 use Hampel\Geoblock\Maxmind\DatabaseExtractor;
+use Hampel\Geoblock\Option\AccountId;
 use Hampel\Geoblock\Option\DatabasePath;
 use Hampel\Geoblock\Option\TestMode;
 use Hampel\Geoblock\Option\LicenseKey;
@@ -157,6 +158,22 @@ class Maxmind extends AbstractSubContainer
 		\XF::logError('Geoblock: ' . \XF::phrase('geoblock_error', ['ip' => $ip, 'code' => $e->getCode(), 'message' => $e->getMessage()]));
 	}
 
+	/**
+	 * Which of MaxMind's two download endpoints this forum would use. An account id selects the
+	 * current one, where the credentials are an Authorization header; without one the legacy URL
+	 * is used, which carries the license key as a query parameter and which MaxMind still serves.
+	 *
+	 * The account id is what decides it, and nothing else: there is no option to choose an
+	 * endpoint, because a forum holding both halves of a credential has no reason to prefer the
+	 * one that puts half of it in a URL.
+	 *
+	 * @return bool
+	 */
+	public function usesAuthenticatedDownload()
+	{
+		return AccountId::get() !== '';
+	}
+
 	public function updateDatabase()
 	{
 		$licenseKey = LicenseKey::get();
@@ -175,6 +192,8 @@ class Maxmind extends AbstractSubContainer
 
 		$extractor = $this->databaseExtractor();
 
-		return $extractor->updateDatabase($licenseKey, $dbPath);
+		// Both endpoints need the license key; the account id is what chooses between them, so an
+		// empty one is a configuration and not a fault - see usesAuthenticatedDownload().
+		return $extractor->updateDatabase($licenseKey, $dbPath, AccountId::get());
 	}
 }

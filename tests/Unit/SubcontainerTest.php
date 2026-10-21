@@ -3,6 +3,7 @@
 use GeoIp2\Database\Reader;
 use GeoIp2\Exception\GeoIp2Exception;
 use Hampel\Geoblock\IpGeo;
+use Hampel\Geoblock\Maxmind\DatabaseExtractor;
 use Hampel\Geoblock\SubContainer\Maxmind;
 use League\Flysystem\AdapterInterface;
 use League\Flysystem\EventableFilesystem\EventableFilesystem;
@@ -252,6 +253,60 @@ class SubcontainerTest extends TestCase
 	}
 
 	// ------------------------------------------------------------
+
+	// ------------------------------------------------ which download endpoint
+
+	public function test_the_legacy_endpoint_is_used_when_no_account_id_is_set()
+	{
+		$this->setRequiredOptions('key_foo', 'path_foo');
+		$this->setOption('geoblockAccountId', '');
+
+		$this->assertFalse($this->geoblock->usesAuthenticatedDownload());
+	}
+
+	public function test_an_account_id_selects_the_authenticated_endpoint()
+	{
+		$this->setRequiredOptions('key_foo', 'path_foo');
+		$this->setOption('geoblockAccountId', '123456');
+
+		$this->assertTrue($this->geoblock->usesAuthenticatedDownload());
+	}
+
+	public function test_a_whitespace_account_id_is_not_an_account_id()
+	{
+		// The one option whose value is pasted out of another website, so the one where a stray
+		// space would otherwise read as set and authenticate as nothing.
+		$this->setRequiredOptions('key_foo', 'path_foo');
+		$this->setOption('geoblockAccountId', '  ');
+
+		$this->assertFalse($this->geoblock->usesAuthenticatedDownload());
+	}
+
+	/**
+	 * The wiring, which would fail silently: the extractor defaults the account id to an empty
+	 * string, so a subcontainer that stopped passing it would quietly download by the legacy URL
+	 * on every forum that had configured its way off it.
+	 */
+	public function test_updateDatabase_hands_both_credentials_to_the_extractor()
+	{
+		$this->setRequiredOptions('key_foo', 'path_foo');
+		$this->setOption('geoblockAccountId', '123456');
+
+		$extractor = $this->createMock(DatabaseExtractor::class);
+		$extractor->expects($this->once())
+			->method('updateDatabase')
+			->with('key_foo', 'internal-data://path_foo', '123456')
+			->willReturn(true);
+
+		$this->swap([$this->geoblock, 'extractor'], function ($c) use ($extractor)
+		{
+			return $extractor;
+		});
+
+		$this->assertTrue($this->geoblock->updateDatabase());
+	}
+
+	// ------------------------------------------------
 
 	protected function setTestMode($enabled = true)
 	{

@@ -50,8 +50,12 @@ class Listener
 	 * sensitive, while the license key was protected only because its name happens to read like a
 	 * credential.
 	 *
-	 * The license key is the one secret: it is what authenticates the GeoLite2 download. The
-	 * database path is a path and the country lists are country codes, so neither is declared.
+	 * Two secrets, and they are the two halves of one credential: the license key, and the account
+	 * id that is its username where the authenticated download endpoint is used. An account id
+	 * cannot authenticate on its own, which is the argument for leaving it out - and the rule is to
+	 * declare the login beside the password, because the pair is what the holder needs and only one
+	 * of them is hard to guess. The database path is a path and the country lists are country
+	 * codes, so neither is declared.
 	 *
 	 * No `config` entry: this add-on reads no config.php block of its own. It reads XenForo's
 	 * tempDataPath, which is core's to declare and not ours to claim.
@@ -63,7 +67,7 @@ class Listener
 	public static function adminApiRedaction(array &$declarations)
 	{
 		$declarations['Hampel/Geoblock'] = [
-			'options' => ['geoblockLicenseKey'],
+			'options' => ['geoblockLicenseKey', 'geoblockAccountId'],
 		];
 	}
 }

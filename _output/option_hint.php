@@ -11,6 +11,7 @@
 namespace XF;
 
 /**
+ * @property string|null $geoblockAccountId Account ID
  * @property string|null $geoblockApproved Approved country codes
  * @property bool|null $geoblockAutoUpdate Automatically update the MaxMind database
  * @property non-negative-int|null $geoblockCacheExpiry Cache expiry

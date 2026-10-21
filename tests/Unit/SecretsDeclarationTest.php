@@ -28,9 +28,12 @@ class SecretsDeclarationTest extends TestCase
 		$this->assertSame(['Hampel/Geoblock'], array_keys($this->declarations()));
 	}
 
-	public function test_it_declares_the_license_key_and_nothing_else()
+	public function test_it_declares_both_halves_of_the_maxmind_credential_and_nothing_else()
 	{
-		$this->assertSame(['geoblockLicenseKey'], $this->declared()['options']);
+		// The account id is the username the license key is the password to, on the authenticated
+		// download endpoint. It cannot authenticate on its own, which is the argument for leaving
+		// it undeclared - and the rule is to declare the login beside the password.
+		$this->assertSame(['geoblockLicenseKey', 'geoblockAccountId'], $this->declared()['options']);
 	}
 
 	public function test_it_claims_no_config_block()

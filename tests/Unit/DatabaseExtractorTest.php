@@ -10,20 +10,31 @@ use Tests\TestCase;
  * Covers Maxmind\DatabaseExtractor - download the GeoLite2 archive, extract the .mmdb from
  * inside it, move that onto the abstracted filesystem, clean up.
  *
- * Three things make this class awkward to test, and all three are worth knowing before changing
- * it:
+ * There are two download paths and they use different clients, so each test has to fake the right
+ * one: the legacy license-key URL goes through XF\Http\Reader::getUntrusted(), which is
+ * fakesHttp($responses, true), and the authenticated endpoint goes through the trusted
+ * reader->get(), which is fakesHttp($responses). A test that fakes the other client makes a real
+ * request to whatever its prefix names.
  *
- *  - The download goes through XF\Http\Reader::getUntrusted(), which validates the URL against
- *    XenForo's SSRF rules *before* the http client is reached. Faking the client is necessary
- *    but not sufficient; setPrefix() points us at a host that passes validation.
+ * Four things make this class awkward to test, and all four are worth knowing before changing it:
  *
- *  - getUntrusted() saves to a file through Guzzle's `sink` option, so the fake has to honour
- *    it. fakesHttp() does; fakesHttpByUrl() does not, and silently writes nothing.
+ *  - getUntrusted() validates the URL against XenForo's SSRF rules *before* the http client is
+ *    reached. Faking the client is necessary but not sufficient; setLegacyPrefix() points us at a
+ *    host that passes validation. The authenticated path has no such check - the trade is recorded
+ *    in downloadDatabase() - so setDownloadPrefix() is free to name anything.
+ *
+ *  - Both paths save to a file through Guzzle's `sink` option, so the fake has to honour it.
+ *    fakesHttp() does; fakesHttpByUrl() does not, and silently writes nothing.
  *
  *  - The class extracts to a real path (XF\Util\File::getTempDir()) and then reads it back
  *    through the abstracted filesystem (internal-data://). Those are the same directory only
  *    while internal-data is the real filesystem, so swapFs('internal-data') breaks it. These
  *    tests therefore use the real filesystem and clean up after themselves.
+ *
+ *  - The redirect test below leans on the fake being a real Guzzle handler stack.
+ *    HandlerStack::create() installs RedirectMiddleware, and the framework pushes its history
+ *    middleware inside that, so a followed redirect is recorded as a second request. Without that
+ *    ordering there would be no way to assert on the headers of the second hop.
  */
 class DatabaseExtractorTest extends TestCase
 {
@@ -38,7 +49,8 @@ class DatabaseExtractorTest extends TestCase
 		parent::setUp();
 
 		$this->extractor = $this->app()->get('geoblock')->databaseExtractor();
-		$this->extractor->setPrefix('http://example.com/geoip_download');
+		$this->extractor->setLegacyPrefix('http://example.com/geoip_download');
+		$this->extractor->setDownloadPrefix('http://example.com/geoip/databases');
 	}
 
 	protected function tearDown() : void
@@ -161,6 +173,76 @@ class DatabaseExtractorTest extends TestCase
 		$this->assertFalse($this->app()->fs()->has($temp), 'temporary directory was left behind');
 	}
 
+	// ------------------------------------------------ the authenticated endpoint
+
+	public function test_an_account_id_sends_basic_auth_to_the_current_endpoint()
+	{
+		$this->fakesHttp([new Response(200, [], $this->archive())]);
+
+		$this->assertTrue($this->extractor->updateDatabase('key_foo', $this->dest, '123456'));
+
+		$this->assertHttpRequestSent(function ($request)
+		{
+			return (string) $request->getUri()
+					=== 'http://example.com/geoip/databases/GeoLite2-Country/download?suffix=tar.gz'
+				&& $request->getHeaderLine('Authorization') === 'Basic ' . base64_encode('123456:key_foo');
+		});
+	}
+
+	/**
+	 * The point of the whole migration: the key stops being in a URL, so it stops reaching
+	 * MaxMind's access logs, our own transport error messages and anything in between.
+	 */
+	public function test_the_authenticated_url_never_carries_the_license_key()
+	{
+		$key = 'key_that_must_not_be_in_a_url';
+
+		$this->fakesHttp([new Response(200, [], $this->archive())]);
+
+		$this->extractor->updateDatabase($key, $this->dest, '123456');
+
+		$urls = $this->requestedUrls();
+
+		$this->assertStringContainsString('/geoip/databases/', $urls, 'no request reached the new endpoint');
+		$this->assertStringNotContainsString($key, $urls);
+	}
+
+	/**
+	 * The one thing about this migration that could have gone wrong silently. MaxMind answers an
+	 * authenticated download with a 302 to a presigned storage URL on another host, and the
+	 * credentials must not follow it there.
+	 *
+	 * Nothing in this add-on implements that. It is Guzzle's RedirectMiddleware, which runs on the
+	 * trusted client and is disabled on the untrusted one, and this test exists because the design
+	 * rests on it: it fails if the download is ever moved back to getUntrusted(), which follows
+	 * redirects itself and re-requests with the options - credentials included - unchanged.
+	 */
+	public function test_credentials_do_not_follow_the_redirect_to_another_host()
+	{
+		$this->fakesHttp([
+			new Response(302, ['Location' => 'http://files.example.net/presigned/GeoLite2-Country.tar.gz'], ''),
+			new Response(200, [], $this->archive()),
+		]);
+
+		$this->assertTrue($this->extractor->updateDatabase('key_foo', $this->dest, '123456'));
+
+		$requests = array_values($this->getHttpRequests());
+
+		$this->assertCount(2, $requests, 'the redirect was not followed, so nothing here was proved');
+		$this->assertSame('Basic ' . base64_encode('123456:key_foo'),
+			$requests[0]->getHeaderLine('Authorization'));
+		$this->assertSame('', $requests[1]->getHeaderLine('Authorization'),
+			'the credentials were sent on to the presigned URL');
+	}
+
+	public function test_the_extracted_database_still_lands_on_the_authenticated_path()
+	{
+		$this->fakesHttp([new Response(200, [], $this->archive())]);
+
+		$this->assertTrue($this->extractor->updateDatabase('key_foo', $this->dest, '123456'));
+		$this->assertStringContainsString('MaxMind.com', $this->app()->fs()->read($this->dest));
+	}
+
 	// ------------------------------------------------ failure paths
 
 	public function test_returns_false_when_the_response_is_not_an_archive()
@@ -218,11 +300,7 @@ class DatabaseExtractorTest extends TestCase
 
 		$this->extractor->updateDatabase($key, $this->dest);
 
-		$logged = '';
-		foreach ($this->getErrors() AS $error)
-		{
-			$logged .= is_string($error) ? $error : ($error['message'] ?? '');
-		}
+		$logged = $this->loggedMessages();
 
 		$this->assertStringNotContainsString($key, $logged,
 			'the license key must not reach the server error log');
@@ -243,26 +321,72 @@ class DatabaseExtractorTest extends TestCase
 	}
 
 	/**
-	 * Documents current behaviour rather than endorsing it. getUntrusted() reports only transport
-	 * failures through $error, so an HTTP error status counts as a successful download: the error
-	 * body is written to the temp file and the failure surfaces later, as Phar being unable to
-	 * read it.
+	 * This documented the opposite until 1.7.0, and the opposite was true: the reader reports only
+	 * transport failures through $error, so an HTTP error status counted as a successful download
+	 * and the failure surfaced later as Phar being unable to read the error body. MaxMind answers a
+	 * bad credential with an HTTP error, so that is the path a misconfigured forum actually takes,
+	 * and what it logged named neither the status nor the reason.
 	 *
-	 * MaxMind answers a bad licence key with an HTTP error, so this is the path a misconfigured
-	 * forum actually takes, and what gets logged says nothing about the licence key.
+	 * The reason is the whole of what an administrator needs, and a forum adding an account id now
+	 * has two credentials to get wrong, so the status is read and the body quoted.
 	 */
-	public function test_an_http_error_status_is_not_detected_as_a_download_failure()
+	public function test_an_http_error_status_is_a_download_failure_and_says_why()
 	{
 		$this->fakesErrors();
 		$this->fakesHttp([new Response(401, [], 'Invalid license key')], true);
 
 		$this->assertFalse($this->extractor->updateDatabase('key_foo', $this->dest));
 
-		$this->assertEmpty($this->getErrors(), 'no plain error is logged for an HTTP failure');
-		$this->assertExceptionLogged(\UnexpectedValueException::class);
+		$logged = $this->loggedMessages();
+
+		$this->assertStringContainsString('HTTP 401', $logged);
+		$this->assertStringContainsString('Invalid license key', $logged,
+			"MaxMind's own wording is the only thing that says which credential is wrong");
+	}
+
+	/**
+	 * Anything can be between the forum and MaxMind - a proxy, a captive portal, a WAF - so the
+	 * quoted body is guarded. A gzip stream begins \x1f\x8b, which is also what a 200 would carry,
+	 * so this is the shape most likely to arrive.
+	 */
+	public function test_a_binary_error_body_is_not_quoted_into_the_error_log()
+	{
+		$this->fakesErrors();
+		$this->fakesHttp([new Response(503, [], "\x1f\x8b\x08\x00 service unavailable")], true);
+
+		$this->assertFalse($this->extractor->updateDatabase('key_foo', $this->dest));
+
+		$logged = $this->loggedMessages();
+
+		$this->assertStringContainsString('HTTP 503', $logged);
+		$this->assertStringContainsString('no readable response body', $logged);
 	}
 
 	// ------------------------------------------------ fixtures
+
+	/** every logged error message, flattened, because what was written down is the assertion */
+	protected function loggedMessages()
+	{
+		$logged = '';
+
+		foreach ($this->getErrors() AS $error)
+		{
+			$logged .= is_string($error) ? $error : ($error['message'] ?? '');
+		}
+
+		return $logged;
+	}
+
+	/** every URL requested in this test, flattened, so an assertion covers all of them at once */
+	protected function requestedUrls()
+	{
+		$urls = array_map(function ($request)
+		{
+			return (string) $request->getUri();
+		}, $this->getHttpRequests());
+
+		return implode(' ', $urls);
+	}
 
 	protected function archive()
 	{

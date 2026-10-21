@@ -9,7 +9,19 @@ class DatabaseExtractor
 	/** @var App */
 	protected $app;
 
-	protected $urlPrefix = "https://download.maxmind.com/app/geoip_download";
+	/**
+	 * MaxMind's current download endpoint. The edition is a path segment rather than a query
+	 * parameter here, and the credentials go in an Authorization header rather than in the URL.
+	 */
+	protected $downloadPrefix = "https://download.maxmind.com/geoip/databases";
+
+	/**
+	 * The endpoint every release before 1.7.0 used, and the one a forum with no account id still
+	 * uses. MaxMind continues to serve it - measured 2026-10-20, where an unauthenticated request
+	 * answers 401 "Invalid license key" rather than 404 - so it is a fallback and not a broken
+	 * path. It carries the license key as a query parameter, which is the reason to move off it.
+	 */
+	protected $legacyPrefix = "https://download.maxmind.com/app/geoip_download";
 
 	protected $edition = "GeoLite2-Country";
 
@@ -20,9 +32,14 @@ class DatabaseExtractor
 		$this->app = $app;
 	}
 
-	public function setPrefix($prefix)
+	public function setDownloadPrefix($prefix)
 	{
-		$this->urlPrefix = $prefix;
+		$this->downloadPrefix = $prefix;
+	}
+
+	public function setLegacyPrefix($prefix)
+	{
+		$this->legacyPrefix = $prefix;
 	}
 
 	public function setEdition($edition)
@@ -38,18 +55,20 @@ class DatabaseExtractor
 	/**
 	 * Update the database on the filesystem with a new download from Maxmind
 	 *
-	 * @param $licenseKey the Maxmind lixense key for the user
-	 * @param $destPath the path relative to the internal_data directory where we will store the mmdb file
+	 * @param string $licenseKey the Maxmind license key for the user
+	 * @param string $destPath the path relative to the internal_data directory where we will store the mmdb file
+	 * @param string $accountId the Maxmind account id, where the forum has one. Without it the
+	 *                          legacy download URL is used. Appended rather than placed beside the
+	 *                          license key it belongs with, so that a caller written against the
+	 *                          two-argument form keeps working on the path it was written for
 	 *
 	 * @return bool
 	 */
-	public function updateDatabase($licenseKey, $destPath)
+	public function updateDatabase($licenseKey, $destPath, $accountId = '')
 	{
-		$downloadUrl = $this->buildDownloadUrl($licenseKey);
-
 		$compressedDatabaseFile = $this->getTempFile();
 
-		if (!$this->downloadDatabase($downloadUrl, $compressedDatabaseFile))
+		if (!$this->downloadDatabase($licenseKey, $accountId, $compressedDatabaseFile))
 		{
 			$this->cleanupDownload($compressedDatabaseFile);
 			return false;
@@ -76,15 +95,97 @@ class DatabaseExtractor
 		return $this->cleanupDatabase($abstractedDatabasePath);
 	}
 
-	protected function downloadDatabase($source, $dest)
+	/**
+	 * Fetch the compressed database, by whichever of the two endpoints this forum is configured for.
+	 *
+	 * The authenticated path goes through the TRUSTED reader, and that is the opposite of what it
+	 * looks like. MaxMind answers an authenticated download with a 302 to a presigned storage URL
+	 * on another host, and the Authorization header must not follow it. XenForo's untrusted client
+	 * is built with allow_redirects => false and requestUntrusted() forces it again per request, so
+	 * XenForo follows the redirect itself, re-requesting with the options unchanged - which would
+	 * send the credentials to that URL. The trusted client carries no such override, so Guzzle's own
+	 * RedirectMiddleware runs, and it removes Authorization and Cookie on any cross-origin hop, a
+	 * change of scheme included.
+	 *
+	 * What that costs is getUntrusted()'s SSRF protection, which is acceptable only because the
+	 * host is a constant in this file and never anything a user supplies.
+	 */
+	protected function downloadDatabase($licenseKey, $accountId, $dest)
 	{
-		if(!$this->app->http()->reader()->getUntrusted($source, [], $dest, [], $error))
+		$reader = $this->app->http()->reader();
+
+		if (!empty($accountId))
+		{
+			$response = $reader->get($this->buildAuthenticatedUrl(), [], $dest,
+				['auth' => [$accountId, $licenseKey]], $error);
+		}
+		else
+		{
+			$response = $reader->getUntrusted($this->buildLegacyUrl($licenseKey), [], $dest, [], $error);
+		}
+
+		if (!$response)
 		{
 			\XF::logError('Geoblock: ' . $this->redactLicenseKey($error));
 			return false;
 		}
 
-		return true;
+		return $this->checkResponse($response, $dest);
+	}
+
+	/**
+	 * The reader reports transport failures through $error and hands back everything else, so an
+	 * HTTP error status arrives here looking like a successful download - and until 1.7.0 it was
+	 * treated as one: the error body was written to the temp file and the failure surfaced later as
+	 * PharData being unable to read it. That message named neither the status nor the reason, and
+	 * the reason is the whole of what an administrator needs, now that there are two credentials to
+	 * get wrong and two endpoints to be refused by.
+	 *
+	 * @param \Psr\Http\Message\ResponseInterface $response
+	 * @param string $file the temp file the body was streamed to
+	 *
+	 * @return bool
+	 */
+	protected function checkResponse($response, $file)
+	{
+		$status = $response->getStatusCode();
+
+		if ($status >= 200 && $status <= 299)
+		{
+			return true;
+		}
+
+		\XF::logError(sprintf("Geoblock: Maxmind refused the database download with HTTP %s: %s",
+			$status, $this->responseExcerpt($file)));
+
+		return false;
+	}
+
+	/**
+	 * MaxMind answers a refused download with a plain-text line naming the problem - a bad license
+	 * key, a bad account id, a legal block - and that line is the only thing that says what to fix.
+	 * The reader streams a body to its sink rather than keeping it, so it is read back from the temp
+	 * file.
+	 *
+	 * Only text is quoted into the error log: anything can be in the way of the request - a proxy, a
+	 * captive portal, a WAF - and a page of binary in the server error log helps nobody. Redacted
+	 * for the same reason the transport message is.
+	 *
+	 * @param string $file
+	 *
+	 * @return string
+	 */
+	protected function responseExcerpt($file)
+	{
+		$body = (string) @file_get_contents($file, false, null, 0, 512);
+		$body = trim(preg_replace('/\s+/', ' ', $body));
+
+		if ($body === '' || !preg_match('//u', $body) || preg_match('/[\x00-\x08\x0e-\x1f]/', $body))
+		{
+			return '(no readable response body)';
+		}
+
+		return $this->redactLicenseKey($body);
 	}
 
 	/**
@@ -100,6 +201,9 @@ class DatabaseExtractor
 	 * Matched on the parameter name rather than on the key's value, so it still redacts when the
 	 * value is not to hand and keeps working if the download URL changes shape.
 	 *
+	 * On the authenticated path the key is a header and never appears in the URL, so there is
+	 * nothing here for this to find - which is the other reason that path is worth moving to.
+	 *
 	 * @param string|null $message
 	 *
 	 * @return string
@@ -109,9 +213,14 @@ class DatabaseExtractor
 		return preg_replace('/(license_key=)[^&\s]*/i', '$1***', (string) $message);
 	}
 
-	protected function buildDownloadUrl($licenseKey)
+	protected function buildAuthenticatedUrl()
 	{
-		return sprintf("%s?edition_id=%s&license_key=%s&suffix=%s", $this->urlPrefix, $this->edition, $licenseKey, $this->suffix);
+		return sprintf("%s/%s/download?suffix=%s", $this->downloadPrefix, $this->edition, $this->suffix);
+	}
+
+	protected function buildLegacyUrl($licenseKey)
+	{
+		return sprintf("%s?edition_id=%s&license_key=%s&suffix=%s", $this->legacyPrefix, $this->edition, $licenseKey, $this->suffix);
 	}
 
 	protected function extractDatabase($source, $dest)
