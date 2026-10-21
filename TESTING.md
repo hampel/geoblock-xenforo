@@ -22,7 +22,8 @@ What this add-on touches, what breaks quietly, and which checks a machine can se
   which since 1.5.0 means a database is present rather than a license key being set. An
   unconfigured install adds no provider at all, which is deliberate and is the first thing to check
   when the country lists appear to do nothing.
-* `hampel_admin_api_redaction` — declares the license key as this add-on's only secret. The event
+* `hampel_admin_api_redaction` — declares the license key and the account id as this add-on's
+  secrets, being the two halves of one MaxMind credential. The event
   is defined by another add-on, so on a forum without it this listener is never fired and costs
   nothing; it is not a dependency.
 
@@ -31,7 +32,7 @@ What this add-on touches, what breaks quietly, and which checks a machine can se
 * Admin navigation: two entries under *Checks and Tests*, both gated on the `option` permission.
 * Cron: a weekly database download and a monthly cache prune. Note the cleanup entry and method
   are named "daily" but the rule runs on the last day of the month.
-* Options: ten, all under the `geoblock` group. Schema: one table, `xf_geoblock_cache`.
+* Options: eleven, all under the `geoblock` group. Schema: one table, `xf_geoblock_cache`.
 * CLI: `geoblock:config`, `geoblock:validate` and `geoblock:update-database`. XenForo loads every
   add-on's command classes just to build `cmd.php list`, so one that cannot load takes the whole
   CLI down on that forum - not only this add-on's commands.
@@ -98,7 +99,7 @@ What this add-on touches, what breaks quietly, and which checks a machine can se
 
 ## Automated
 
-`vendor/bin/phpunit` — 95 tests across two suites. Requires `composer install` first; `vendor/`
+`vendor/bin/phpunit` — 112 tests across two suites. Requires `composer install` first; `vendor/`
 is not committed.
 
 The suite boots a real XenForo app with only this add-on loaded, and covers the value object, the
@@ -278,10 +279,18 @@ EOF
   is already there — no prompt, no backup.** On a branch still carrying a released version string
   that destination is the previous release. Bump to an alpha first, or move `_releases/` aside.
 
-**Not covered:** an HTTP error status from MaxMind. `getUntrusted()` reports only transport
-failures, so a bad licence key answers with a 401 whose body is written to the temp file, and the
-failure surfaces later as `PharData` being unable to read it. `DatabaseExtractorTest` pins that as
-current behaviour rather than endorsing it — what gets logged says nothing about the licence key.
+**Covered since 1.7.0, and it was not before:** an HTTP error status from MaxMind. The reader
+reports only transport failures through `$error`, so a refused download used to count as a
+successful one and surface later as `PharData` being unable to read the error body.
+`checkResponse()` now reads the status and quotes MaxMind's own plain-text reason, which is the only
+thing that says which of the two credentials is wrong, and `DatabaseExtractorTest` pins both that
+and the guard that keeps a binary body out of the error log.
+
+**Also covered, and it is the check the dual endpoint rests on:** that credentials do not follow
+MaxMind's 302 to another host. The stripping is Guzzle's `RedirectMiddleware` rather than anything
+here, so the test asserts on the second request's headers and fails if the download is ever moved
+back to `getUntrusted()`, which follows redirects itself with the options unchanged. `CLAUDE.md`
+has the mechanism.
 
 ## Needs a human
 
@@ -321,8 +330,17 @@ current behaviour rather than endorsing it — what gets logged says nothing abo
   both gated, so "no steps run" is not the answer here the way it is for an add-on with none. The
   legacy XF 1.5 path (the `xf_ip_geo` table rename) needs a database that has actually been
   through it, which is the hardest fixture here to produce.
-* **A real MaxMind download.** Needs a live licence key and reaches the network. The ACP tool
-  reports success or failure, but only a human can decide whether to spend a download on a test.
+* **A real MaxMind download.** Needs live credentials and reaches the network. The ACP tool reports
+  success or failure, but only a human can decide whether to spend a download on a test. **Run it
+  both ways** — with an account id set and with the field empty — because the two paths use
+  different endpoints, different authentication and different HTTP clients, and the suite proves
+  each against a fake.
+
+  Four things about the authenticated endpoint are MaxMind's documentation rather than our
+  measurement, and a real download is what would settle them: that the 302 to presigned storage
+  happens at all, that a successful `HEAD` carries `Last-Modified`, that a `HEAD` does not count
+  against the limit of 30 downloads a day, and what the `.sha256` published beside the file
+  contains. Nothing here depends on the last three; the first is why the redirect test exists.
 * **Judgement on the ACP pages** — whether the diagnostic output reads clearly and the phrases make
   sense in context.
 

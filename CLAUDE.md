@@ -183,14 +183,50 @@ filesystem path (for the `GeoIp2\Database\Reader`, which needs a real path) and 
 
 ## MaxMind database updates
 
-`Maxmind\DatabaseExtractor` downloads `GeoLite2-Country.tar.gz` with the licence key as a query
-parameter, extracts it with `PharData`, and moves the `.mmdb` into `internal_data/` via the
-abstracted filesystem. Two things bite:
+`Maxmind\DatabaseExtractor` downloads `GeoLite2-Country.tar.gz`, extracts it with `PharData`, and
+moves the `.mmdb` into `internal_data/` via the abstracted filesystem. Two things bite:
 
 - It calls `stream_wrapper_restore('phar')` first, because XenForo unregisters the phar wrapper.
   The `phar` extension is a declared requirement in `addon.json` for this reason.
 - `recurseArchive()` descends one directory level to find the `.mmdb` inside the dated folder
   MaxMind ships.
+
+### Two download endpoints, and the account id is what chooses between them
+
+**`Option\AccountId` selects MaxMind's current endpoint; an empty one keeps the legacy URL, which
+still works.** The legacy URL carries the licence key as a query parameter and is what every
+release before 1.7.0 used; MaxMind continues to serve it, measured 2026-10-20, where an
+unauthenticated request answers 401 *Invalid license key* rather than 404. So the fallback is a
+working path and not a broken one, which is the whole reason the option could be added without
+breaking an installed forum: nothing has to be configured on upgrade day.
+`SubContainer\Maxmind::usesAuthenticatedDownload()` is the single place that decides, and
+`geoblock:validate` warns while a forum is on the older endpoint. Both endpoints need the licence
+key.
+
+**The authenticated path goes through the TRUSTED reader, and that is the opposite of what it looks
+like.** MaxMind answers with a 302 to a presigned storage URL on another host, and the
+`Authorization` header must not follow it there:
+
+- `clientUntrusted` is built with `allow_redirects => false` (`SubContainer/Http.php:21`) and
+  `Reader::requestUntrusted()` forces it again per request (`Reader.php:100`), so **XenForo follows
+  the redirect itself**, in a loop that sets `$url = $location` and re-requests with `$options`
+  unchanged (`Reader.php:200-206`) — credentials included.
+- `client` carries no such override, so Guzzle's own `RedirectMiddleware` runs, and it removes
+  `Authorization` and `Cookie` on a cross-origin hop — `RedirectMiddleware.php:219-223`, and
+  `Psr7\UriComparator::isCrossOrigin()` counts a change of scheme as cross-origin too, so an
+  https-to-http downgrade is covered without our asking for it.
+
+So the protection is Guzzle's rather than ours, which is why
+`test_credentials_do_not_follow_the_redirect_to_another_host` exists: the design rests on a
+middleware nothing here controls. **What it costs is `getUntrusted()`'s SSRF protection**, and that
+is acceptable only because the host is a constant in `DatabaseExtractor` and never user input. Do
+not move the authenticated download back to `getUntrusted()` to recover it.
+
+**An HTTP error status is a failure, since 1.7.0.** The reader reports only transport failures
+through `$error` and hands everything else back, so a 401 used to count as a successful download and
+surface later as `PharData` being unable to read the error body — a message naming neither the
+status nor the reason. `checkResponse()` reads the status and quotes MaxMind's own plain-text line,
+which is the only thing that says which of the two credentials is wrong.
 
 **`Option\AutoUpdate` gates the weekly task, and turning it off has to stay silent.** With updates
 managed externally there is no license key to find, so `updateDatabase()` would log one as missing
@@ -234,12 +270,15 @@ with no network. The `*-country.json` fixtures feed `IpGeo::newFromModel()` dire
 built at run time: `PharData` would otherwise need the phar wrapper restored a second time in the
 same process, which emits a notice.
 
-`DatabaseExtractorTest` is the awkward one. Its class docblock records why — the download goes
-through `XF\Http\Reader::getUntrusted()`, which validates the URL before the client is reached
-(so `setPrefix()` has to name a host that passes) and saves through Guzzle's `sink` (which
-`fakesHttp()` honours and `fakesHttpByUrl()` silently does not). It also extracts to a real path
-and reads back through `internal-data://`, so `swapFs('internal-data')` breaks it; the tests use
-the real filesystem under a namespaced directory and clean up in `tearDown`.
+`DatabaseExtractorTest` is the awkward one. Its class docblock records why — there are two download
+paths on two different clients, so each test has to fake the right one (`fakesHttp($r, true)` for
+the legacy path through `getUntrusted()`, `fakesHttp($r)` for the authenticated path through the
+trusted reader, and a test that fakes the other one makes a real request); `getUntrusted()`
+validates the URL before the client is reached, so `setLegacyPrefix()` has to name a host that
+passes; and both save through Guzzle's `sink`, which `fakesHttp()` honours and `fakesHttpByUrl()`
+silently does not. It also extracts to a real path and reads back through `internal-data://`, so
+`swapFs('internal-data')` breaks it; the tests use the real filesystem under a namespaced directory
+and clean up in `tearDown`.
 
 `GeoIpCacheTest` uses `UsesDatabaseTransactions` against the real connection, because the `ip`
 column is `varbinary(16)` with conversion in both directions and a mocked finder cannot tell you
@@ -247,7 +286,10 @@ that round trip is wrong.
 
 ## Two conventions that are easy to leave stale
 
-**`Listener::adminApiRedaction()` declares `geoblockLicenseKey` as this add-on's only secret.**
+**`Listener::adminApiRedaction()` declares `geoblockLicenseKey` and `geoblockAccountId` as this
+add-on's secrets, and they are the two halves of one credential.** An account id cannot
+authenticate on its own, which is the argument for leaving it out; the rule is to declare the login
+beside the password, because the pair is what a holder needs and only one half is hard to guess.
 Until an add-on declares, the Admin API withholds every text setting it has as a precaution — which
 here hid the country lists and the database path while protecting the key only because its name
 reads like a credential. Add or rename an option and the declaration goes stale silently;
@@ -271,7 +313,7 @@ patch.
 **Open the development cycle before the work, not at release time.** A tree still carrying the last
 released version names its build zip over that release: the builder derives the filename from
 `version_string` alone and renames over the destination with no prompt and no backup. From a
-released `1.5.0` the cycle opens at the smallest bump, and the moves from there are:
+released `1.6.0` the cycle opens at the smallest bump, and the moves from there are:
 
     open the cycle 1060111 / "1.6.1a1"
     next alpha     1060112 / "1.6.1a2"
@@ -281,7 +323,7 @@ released `1.5.0` the cycle opens at the smallest bump, and the moves from there 
 **Take the smallest bump even when the work looks bigger.** Raising later is free; lowering is not
 available at all, because `AddOn::canUpgrade()` requires the json `version_id` to be strictly
 greater than the installed one, and `AddOnController::actionUpgrade()` offers users no override.
-The last three cycles are the worked example, in both directions: each opened at the next patch
+The last four cycles are the worked example, in both directions: each opened at the next patch
 alpha, each was raised to a minor once its scope was clear, and none could then be released as
 that patch — once the tree carried `1050011`, the patch release `1040170` was below it and the ACP
 would have refused it. That is the asymmetry rather than a mistake: the raise cost nothing and the
