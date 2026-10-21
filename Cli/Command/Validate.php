@@ -2,6 +2,7 @@
 
 use GeoIp2\Exception\AddressNotFoundException;
 use Hampel\Geoblock\Cli\RendersReport;
+use Hampel\Geoblock\Option\AccountId;
 use Hampel\Geoblock\Option\Approved;
 use Hampel\Geoblock\Option\AutoUpdate;
 use Hampel\Geoblock\Option\DatabasePath;
@@ -19,7 +20,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Prove this forum can actually geoblock a registration: that there is a database, that it opens,
  * that it is not stale, that a lookup through it returns a country, and that some decision would
- * be taken on the answer.
+ * be taken on the answer. It also says which of MaxMind's two download endpoints the forum is on,
+ * which is the one thing here that is about the future rather than about now.
  *
  * It writes nothing and sends nothing. The lookup goes to the reader directly rather than through
  * getIpGeo(), which would write the result into both caches.
@@ -122,6 +124,13 @@ class Validate extends Command
 				$this->checkWarn('automatic updates', 'off - something else has to keep the database current');
 				$this->checkSkip('license key', 'not needed while updates are managed externally');
 
+				// A key set with automatic updates off means geoblock:update-database is the
+				// external mechanism, so which endpoint it would use is still worth saying.
+				if (!empty($key))
+				{
+					$this->checkEndpoint();
+				}
+
 				return;
 			}
 
@@ -135,7 +144,29 @@ class Validate extends Command
 			}
 
 			$this->checkOk('license key', 'set');
+			$this->checkEndpoint();
 		});
+	}
+
+	/**
+	 * Which of MaxMind's two download endpoints this forum would use, and the one row here that
+	 * reports something no screen on the forum can tell an administrator.
+	 *
+	 * The legacy endpoint is a warning and not a failure, because it works: it is what every
+	 * release before 1.7.0 used and MaxMind still serves it. What earns it a row is that it carries
+	 * the license key as a query parameter, and that MaxMind will withdraw it eventually with no
+	 * notice this add-on can give at the time. Setting an account id ends both exposures.
+	 */
+	private function checkEndpoint(): void
+	{
+		if (AccountId::get() === '')
+		{
+			$this->checkWarn('endpoint', 'legacy, with the license key in the URL - set the account id to use the current one');
+
+			return;
+		}
+
+		$this->checkOk('endpoint', 'current, authenticated with the account id');
 	}
 
 	private function checkDatabasePresent(Maxmind $geoblock): bool

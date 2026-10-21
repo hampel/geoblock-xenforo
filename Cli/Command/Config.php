@@ -1,6 +1,7 @@
 <?php namespace Hampel\Geoblock\Cli\Command;
 
 use Hampel\Geoblock\Cli\RendersReport;
+use Hampel\Geoblock\Option\AccountId;
 use Hampel\Geoblock\Option\Approved;
 use Hampel\Geoblock\Option\AutoUpdate;
 use Hampel\Geoblock\Option\CacheExpiry;
@@ -21,9 +22,10 @@ use Symfony\Component\Console\Output\OutputInterface;
  * reads and prints; it writes nothing and sends nothing. geoblock:validate is the command that
  * finds out whether any of it works.
  *
- * The license key prints as set or not set, never its value - output like this ends up pasted into
- * tickets. Everything here comes from the options page; this add-on reads no config.php keys, so
- * there is no source column to print.
+ * The license key and the account id print as set or not set, never their values - output like
+ * this ends up pasted into tickets, and between them they are one MaxMind credential. Everything
+ * here comes from the options page; this add-on reads no config.php keys, so there is no source
+ * column to print.
  */
 class Config extends Command
 {
@@ -59,6 +61,9 @@ class Config extends Command
 		$this->heading('Database');
 		$this->detail('automatic updates', AutoUpdate::isEnabled() ? 'on, weekly' : 'off - managed externally');
 		$this->detail('license key', LicenseKey::get() ? 'set' : '');
+		$this->detail('account id', AccountId::get() !== '' ? 'set' : '');
+		$this->detail('endpoint', $geoblock->usesAuthenticatedDownload()
+			? 'current, authenticated' : 'legacy, license key in the URL');
 		$this->detail('path', (string) DatabasePath::get());
 		$this->detail('file', $geoblock->isConfigured() ? 'present' : 'NOT FOUND');
 

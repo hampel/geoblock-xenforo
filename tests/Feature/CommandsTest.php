@@ -154,7 +154,11 @@ class CommandsTest extends TestCase
 	public function test_validate_passes_with_a_fresh_database_and_blocking_configured()
 	{
 		$this->mockMmdb();
-		$this->setOptions(['geoblockDenied' => 'CN', 'geoblockLicenseKey' => 'key_foo']);
+		$this->setOptions([
+			'geoblockDenied' => 'CN',
+			'geoblockLicenseKey' => 'key_foo',
+			'geoblockAccountId' => '123456',   // or the endpoint row warns, which is its own test
+		]);
 		$this->setTestTime(1595663825 + 86400);   // the day after the fixture was built
 
 		$tester = $this->runCommand(new Validate());
@@ -175,6 +179,7 @@ class CommandsTest extends TestCase
 			'geoblockModerateOthers' => false,
 			'geoblockRejectEu' => false,
 			'geoblockLicenseKey' => 'key_foo',
+			'geoblockAccountId' => '123456',
 		]);
 		$this->setTestTime(1595663825 + 86400);
 
@@ -187,13 +192,113 @@ class CommandsTest extends TestCase
 	public function test_validate_warns_in_test_mode()
 	{
 		$this->mockMmdb();
-		$this->setOptions(['geoblockTestMode' => true, 'geoblockDenied' => 'CN', 'geoblockLicenseKey' => 'key_foo']);
+		$this->setOptions([
+			'geoblockTestMode' => true,
+			'geoblockDenied' => 'CN',
+			'geoblockLicenseKey' => 'key_foo',
+			'geoblockAccountId' => '123456',
+		]);
 		$this->setTestTime(1595663825 + 86400);
 
 		$tester = $this->runCommand(new Validate());
 
 		$this->assertSame(0, $tester->getStatusCode());
 		$this->assertStringContainsString('canned result', $tester->getDisplay());
+	}
+
+	/**
+	 * The endpoint row, which is the one check here that is about what will happen rather than what
+	 * does. A forum with no account id downloads by the legacy URL, which works today, so this is a
+	 * warning - and upgrading to 1.7.0 turns a clean --strict run into exit 2 on every forum that
+	 * has not set one, which is intended and is the only way a monitor hears about it at all.
+	 */
+	public function test_validate_warns_while_the_forum_is_on_the_legacy_download_endpoint()
+	{
+		$this->mockMmdb();
+		$this->setOptions([
+			'geoblockDenied' => 'CN',
+			'geoblockAutoUpdate' => true,
+			'geoblockLicenseKey' => 'key_foo',
+			'geoblockAccountId' => '',
+		]);
+		$this->setTestTime(1595663825 + 86400);
+
+		$tester = $this->runCommand(new Validate());
+		$output = $tester->getDisplay();
+
+		$this->assertSame(0, $tester->getStatusCode(), 'the legacy endpoint still works, so it is not a failure');
+		$this->assertStringContainsString('set the account id', $output);
+		$this->assertSame(2, $this->runCommand(new Validate(), ['--strict' => true])->getStatusCode());
+	}
+
+	public function test_validate_reports_the_current_endpoint_once_an_account_id_is_set()
+	{
+		$this->mockMmdb();
+		$this->setOptions([
+			'geoblockDenied' => 'CN',
+			'geoblockAutoUpdate' => true,
+			'geoblockLicenseKey' => 'key_foo',
+			'geoblockAccountId' => '123456',
+		]);
+		$this->setTestTime(1595663825 + 86400);
+
+		$tester = $this->runCommand(new Validate());
+		$output = $tester->getDisplay();
+
+		$this->assertSame(0, $tester->getStatusCode());
+		$this->assertStringNotContainsString('[warn]', $output);
+		$this->assertStringContainsString('authenticated with the account id', $output);
+	}
+
+	public function test_validate_says_nothing_about_the_endpoint_when_nothing_is_downloaded()
+	{
+		// No key and updates managed externally by something that is not this add-on: no download
+		// happens here at all, so there is no endpoint to report and a row would only puzzle.
+		$this->mockMmdb();
+		$this->setOptions([
+			'geoblockDenied' => 'CN',
+			'geoblockAutoUpdate' => false,
+			'geoblockLicenseKey' => '',
+			'geoblockAccountId' => '',
+		]);
+		$this->setTestTime(1595663825 + 86400);
+
+		$tester = $this->runCommand(new Validate());
+
+		$this->assertSame(0, $tester->getStatusCode());
+		$this->assertStringNotContainsString('endpoint', $tester->getDisplay());
+	}
+
+	public function test_validate_reports_the_endpoint_when_an_external_cron_runs_the_command()
+	{
+		// A key set with automatic updates off means geoblock:update-database is the external
+		// mechanism, and it takes the same two endpoints as the weekly task would.
+		$this->mockMmdb();
+		$this->setOptions([
+			'geoblockDenied' => 'CN',
+			'geoblockAutoUpdate' => false,
+			'geoblockLicenseKey' => 'key_foo',
+			'geoblockAccountId' => '123456',
+		]);
+		$this->setTestTime(1595663825 + 86400);
+
+		$tester = $this->runCommand(new Validate());
+
+		$this->assertStringContainsString('authenticated with the account id', $tester->getDisplay());
+	}
+
+	public function test_config_reports_the_endpoint_and_never_the_account_id()
+	{
+		$this->setOptions([
+			'geoblockLicenseKey' => 'super-secret-key-value',
+			'geoblockAccountId' => '999999',
+		]);
+
+		$output = $this->runCommand(new Config())->getDisplay();
+
+		$this->assertStringNotContainsString('999999', $output,
+			'the account id is half a credential and this output gets pasted into tickets');
+		$this->assertStringContainsString('current, authenticated', $output);
 	}
 
 	public function test_a_check_that_throws_does_not_end_the_run()
