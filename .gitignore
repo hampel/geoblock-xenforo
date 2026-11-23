@@ -4,3 +4,4 @@ _releases/
 .phpunit.cache/
 .phpunit.result.cache
 CLAUDE.local.md
+.claude-local-history.md
