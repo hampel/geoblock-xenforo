@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## 1.7.0 (2026-11-27)
+
+* new option *Account ID*. Set it, together with the license key, and the database is downloaded
+  from MaxMind's current endpoint, with both credentials sent in an `Authorization` header rather
+  than in the URL. Leave it empty and the older endpoint is used as before, which MaxMind still
+  serves, so nothing has to be configured on upgrade. The account ID is shown beside your license
+  key in your MaxMind account
+* **`geoblock:validate` now warns while a forum with a license key has no account ID**, because
+  the older endpoint carries the license key in the URL and is deprecated. Without `--strict` that
+  is still exit 0; **with `--strict` it is exit 2 where it was 0**, so a monitor running
+  `geoblock:validate --strict` will report a warning on each such forum until the account ID is set
+* security: the license key could be written into the server error log. A download that failed in
+  transit - a DNS failure, a refused connection, a timeout, an expired certificate - logged an
+  error ending with the download URL, license key included. It is now removed from anything
+  logged. If your error log holds an older failed download, consider replacing your license key
+* bugfix: a download refused by MaxMind was reported as an unreadable archive. A wrong license
+  key or account ID now fails as a download error quoting MaxMind's own reason
+* the checks `geoblock:validate` runs are declared through the `hampel_admin_api_validate` code
+  event, so an add-on that fires it can run them over HTTP and report each check's outcome, never
+  its detail. Nothing changes for a forum without one
+* updated the bundled MaxMind database reader to 1.15.0
+
 ## 1.6.0 (2026-10-14)
 
 * **now requires PHP 7.4+.** The declaration said 7.2 and was wrong: `Cli/RendersReport.php`, which
