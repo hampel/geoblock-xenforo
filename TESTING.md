@@ -40,6 +40,8 @@ What this add-on touches, what breaks quietly, and which checks a machine can se
 * CLI: `geoblock:config`, `geoblock:validate` and `geoblock:update-database`. XenForo loads every
   add-on's command classes just to build `cmd.php list`, so one that cannot load takes the whole
   CLI down on that forum - not only this add-on's commands.
+  `tests/Unit/CommandClassesTest.php` runs every class under `Cli/Command` through XenForo's own
+  runner check, on the toolchain's PHP; the floor still needs the `php -l` sweep below.
 * No template modifications — the two templates are the add-on's own ACP pages.
 
 ## Fragile points
