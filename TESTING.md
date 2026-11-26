@@ -350,16 +350,13 @@ has the mechanism.
 * **Judgement on the ACP pages** — whether the diagnostic output reads clearly and the phrases make
   sense in context.
 
-**Not human, and no longer blocked on tooling.** Whether a phrase resolved or is showing a raw
-key, whether an admin without the `option` permission is refused, and what the page title is set to
-are all assertable now that the suite is on `hampel/xenforo-test-framework` `^5.0`: `dispatch()`
-runs the real route through `preDispatch()`, `renderTemplate()` and `renderReply()` return the HTML,
-`assertNoTemplateErrors()` says whether the render was clean, and `pageParam()` reads what
-`<xf:title>` set. None of it is written yet — these are the next tests worth adding, not human
-checks. Two cautions from the framework's own notes: an admin route dispatched without `is_admin`
-throws rather than returning 403, so the control case is `actingAsMember(['is_admin' => true])` with
-no admin permissions granted; and `assertSee()` passing does not mean the render was clean, which is
-what `assertNoTemplateErrors()` is for.
+**Not human: the two ACP pages render, and refuse the wrong admin.**
+`tests/Feature/AdminPagesTest.php` dispatches both routes through `XF\Admin\Controller\Tools`, so the class extension,
+`preDispatch()` and the `option` permission are all on the path. It asserts each page's title,
+that the templates render with no errors and no unresolved `geoblock_` phrase, that the update
+page shows the database's own description (and still renders with none), and that an admin without
+`option` gets a 403. GET only: the update page's POST downloads from MaxMind and the test page's
+POST performs a lookup that writes the cache, so the diagnostics' results stay a human's to read.
 
 **Page furniture stays human.** Navigation, header and footer come from XenForo's own `Admin` app
 classes rather than from this add-on's templates, so whether the two nav entries actually appear is
