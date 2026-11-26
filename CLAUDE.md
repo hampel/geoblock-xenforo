@@ -228,9 +228,11 @@ reads.
   floor, and a native return type on a method overriding core is a fatal in an XFCP chain that
   PHPStan, reading the add-on alone, cannot see. The tests run only on the toolchain's PHP and
   take native types.
-- **Mock with the string form, `$mock->expects('method')->with(...)`.** The higher-order
-  `expects()->method(...)` goes through `__call`, which nothing can type, so every call chained
-  after it is `mixed` at level 10. The two are the same expectation to Mockery.
+- **Mock with the string form, `$mock->expects('method')->with(...)`.** It is typed whatever the
+  mock is declared as. The higher-order `expects()->method(...)` is typed only on a mock declared
+  `Thing&MockInterface`; on a bare `MockInterface`, which is what the framework's `mockRepository()`
+  and `mockFinder()` closures receive, it is `method.notFound` and everything chained after it is
+  `mixed`. The two are the same expectation to Mockery.
 - **Where core returns `mixed` and the value is always one type** — `getIp()`, `config()`,
   `getValue()` on a binary column — an inline `@var` says so with the reason. Where it can
   genuinely be something else, check it.
