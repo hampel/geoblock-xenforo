@@ -28,7 +28,7 @@ class ErrorLogPrefixTest extends TestCase
 				continue;
 			}
 
-			foreach (file($path) AS $i => $line)
+			foreach ($this->readable(file($path), $relative) AS $i => $line)
 			{
 				if (!preg_match('/XF::log(Error|Exception)\s*\(/', $line))
 				{
@@ -50,7 +50,7 @@ class ErrorLogPrefixTest extends TestCase
 	{
 		// The commands get theirs from the trait, which is abstract on that method so a command
 		// without one does not load. This asserts the mechanism is still the mechanism.
-		$trait = file_get_contents($this->addOnRoot() . '/Cli/RendersReport.php');
+		$trait = $this->readable(file_get_contents($this->addOnRoot() . '/Cli/RendersReport.php'), 'the trait');
 
 		$this->assertStringContainsString('abstract protected function errorLogPrefix()', $trait);
 		$this->assertStringContainsString('{$this->errorLogPrefix()}', $trait);

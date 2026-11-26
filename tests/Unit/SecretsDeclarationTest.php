@@ -59,7 +59,7 @@ class SecretsDeclarationTest extends TestCase
 				continue;
 			}
 
-			$members = json_decode(file_get_contents($file), true)['sub_options'] ?? [];
+			$members = json_decode($this->readable(file_get_contents($file), $file), true)['sub_options'] ?? [];
 			if (isset($parts[1]) && !in_array($parts[1], $members, true)
 				&& !in_array('*', $members, true))
 			{
@@ -87,7 +87,7 @@ class SecretsDeclarationTest extends TestCase
 
 			// a credential usually sits beside a switch inside one array option, under a member
 			// name that no option id matches - so walk the members too
-			foreach (json_decode(file_get_contents($file), true)['sub_options'] ?? [] AS $member)
+			foreach (json_decode($this->readable(file_get_contents($file), $file), true)['sub_options'] ?? [] AS $member)
 			{
 				$path = "{$optionId}.{$member}";
 

@@ -130,7 +130,7 @@ class DatabaseExtractorTest extends TestCase
 		$this->fakesHttp([new Response(200, [], $this->archive())], true);
 		$this->extractor->updateDatabase('key_foo', $this->dest);
 
-		$written = $this->app()->fs()->read($this->dest);
+		$written = $this->readable($this->app()->fs()->read($this->dest), $this->dest);
 
 		$this->assertNotEquals($this->archive(), $written, 'the compressed archive was stored verbatim');
 		$this->assertStringContainsString('MaxMind.com', $written, 'expected mmdb metadata marker');
@@ -240,7 +240,7 @@ class DatabaseExtractorTest extends TestCase
 		$this->fakesHttp([new Response(200, [], $this->archive())]);
 
 		$this->assertTrue($this->extractor->updateDatabase('key_foo', $this->dest, '123456'));
-		$this->assertStringContainsString('MaxMind.com', $this->app()->fs()->read($this->dest));
+		$this->assertStringContainsString('MaxMind.com', $this->readable($this->app()->fs()->read($this->dest), $this->dest));
 	}
 
 	// ------------------------------------------------ failure paths

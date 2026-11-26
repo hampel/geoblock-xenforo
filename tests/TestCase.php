@@ -31,12 +31,27 @@ abstract class TestCase extends BaseTestCase
 	 * To use, create a "mock" folder relative to the tests folder, eg:
 	 * 'src/addons/MyVendor/MyAddon/tests/mock'
 	 *
-	 * @param $file
-	 *
-	 * @return false|string
+	 * A file that cannot be read fails the test here, rather than as a confusing assertion on false.
 	 */
-	protected function getMockData(string $file)
+	protected function getMockData(string $file): string
 	{
-		return file_get_contents(__DIR__ . '/mock/' . $file);
+		return $this->readable(file_get_contents(__DIR__ . '/mock/' . $file), $file);
+	}
+
+	/**
+	 * What file_get_contents(), file() and the filesystem's read() return, with their false on
+	 * failure turned into a failed assertion naming what could not be read.
+	 *
+	 * @template T of string|array<int, string>
+	 *
+	 * @param T|false $contents
+	 *
+	 * @return T
+	 */
+	protected function readable($contents, string $what)
+	{
+		$this->assertNotFalse($contents, "could not read {$what}");
+
+		return $contents;
 	}
 }

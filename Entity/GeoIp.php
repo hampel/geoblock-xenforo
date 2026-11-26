@@ -54,8 +54,8 @@ class GeoIp extends Entity
 	public function getIp()
 	{
 		$ip = Ip::convertIpBinaryToString($this->getValue('ip'));
-		if ($ip === false) return '';
 
-		return $ip;
+		// false on failure, though core declares bool|string
+		return is_string($ip) ? $ip : '';
 	}
 }
