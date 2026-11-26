@@ -17,6 +17,14 @@
 	"config": {
 		"platform": {
 			"php": "8.3.0"
+		},
+		"policy": {
+			"advisories": {
+				"ignore-id": {
+					"PKSA-w9tt-7782-78jx": "no patched flysystem 1.x exists; dev-only, for the test suite",
+					"PKSA-pwh8-d4fr-nywn": "as above; flysystem-memory ^1.0 requires flysystem ~1.0"
+				}
+			}
 		}
 	}
 }

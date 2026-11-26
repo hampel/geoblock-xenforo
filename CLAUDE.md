@@ -71,6 +71,11 @@ any `composer update`, check the lock's `packages` array, not `packages-dev`; th
 and its autoloader wins every `League\Flysystem\*` class; only `MemoryAdapter`, which core lacks,
 comes from our tree. A 3.x adapter would pair with a flysystem it never gets.
 
+**So `composer.json` ignores two flysystem advisories by id.** Since Composer 2.11 an advisory
+blocks resolution, every flysystem 1.x is affected and none will be patched, so without the
+ignore `composer update` refuses outright. It is dev-only — `composer audit --no-dev` is clean —
+and comes off with the `^1.0` above, once core moves off flysystem 1.x.
+
 ## Two unrelated things called "test"
 
 - **`Test/`** (`Hampel\Geoblock\Test\*`) — **not** PHPUnit. The interactive diagnostics on the ACP
