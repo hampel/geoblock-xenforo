@@ -4,6 +4,14 @@ use XF\Util\Ip;
 use XF\Mvc\Entity\Entity;
 use XF\Mvc\Entity\Structure;
 
+/**
+ * COLUMNS
+ * @property string $ip The dotted-quad form, through getIp(); stored as varbinary(16)
+ * @property string $iso_code
+ * @property string $name
+ * @property bool $eu
+ * @property int $lookup_date
+ */
 class GeoIp extends Entity
 {
 	protected function verifyIp(&$ip)

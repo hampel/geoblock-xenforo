@@ -12,7 +12,7 @@ class SpamCheckerTest extends TestCase
 {
 	protected $ip;
 
-	/** @var Maxmind */
+	/** @var Maxmind&\Mockery\MockInterface */
 	protected $api;
 
 	protected $checker;

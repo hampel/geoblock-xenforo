@@ -29,6 +29,8 @@ class GeoIp extends Repository
 		{
 			return new IpGeo($ip, '??', \XF::phrase('geoblock_private_or_reserved'));
 		}
+
+		return null;
 	}
 
 	/**
@@ -42,6 +44,8 @@ class GeoIp extends Repository
 		{
 			return $this->lookupCache[$ip];
 		}
+
+		return null;
 	}
 
 	/**
@@ -51,10 +55,11 @@ class GeoIp extends Repository
 	 */
 	public function getFromDb($ip)
 	{
-		if (empty($ip)) return;
+		if (empty($ip)) return null;
 
 		$entity = $this->geoIpFinder()->getGeoIp($ip);
-		if ($entity) return IpGeo::newFromEntity($entity);
+
+		return $entity ? IpGeo::newFromEntity($entity) : null;
 	}
 
 	public function updateDb(IpGeo $geo)

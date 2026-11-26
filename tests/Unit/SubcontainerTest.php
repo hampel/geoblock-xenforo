@@ -246,7 +246,6 @@ class SubcontainerTest extends TestCase
 			$mock->expects()->checkPrivateOrReserved()->with($ip)->andReturn(null);
 		});
 
-		/** @var IpGeo $geo */
 		$this->assertNull($this->geoblock->getIpGeo($ip, true));
 
 		$this->assertExceptionLogged(GeoIp2Exception::class);

@@ -57,7 +57,7 @@ class Maxmind extends AbstractSubContainer
 	/**
 	 * @param string $ip
 	 *
-	 * @return null|IpGeo;
+	 * @return null|IpGeo
 	 */
 	public function getIpGeo($ip, $bypassCache = false)
 	{
@@ -94,6 +94,8 @@ class Maxmind extends AbstractSubContainer
 				return $geo;
 			}
 		}
+
+		return null;
 	}
 
 	public function databaseCanonical()
@@ -131,9 +133,7 @@ class Maxmind extends AbstractSubContainer
 	{
 		try
 		{
-			$data = $this->maxmind()->country($ip);
-
-			if (!empty($data)) return IpGeo::newFromModel($data);
+			return IpGeo::newFromModel($this->maxmind()->country($ip));
 		}
 		catch (GeoIp2Exception $e)
 		{
@@ -143,6 +143,8 @@ class Maxmind extends AbstractSubContainer
 		{
 			\XF::logException($e, false, "Geoblock: Invalid database error retrieving data from Maxmind GeoLite2 database for IP [$ip]: ");
 		}
+
+		return null;
 	}
 
 	/**

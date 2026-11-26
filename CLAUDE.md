@@ -22,6 +22,8 @@ so the relative path works unchanged.
 composer install                                  # first time; vendor/ is gitignored
 vendor/bin/phpunit                                # whole suite
 vendor/bin/phpunit --filter SubcontainerTest      # one test class
+vendor/bin/phpstan analyse                        # static analysis; level in phpstan.neon
+vendor/bin/xenforo-phpstan generate --check       # is the forum's shared stub set current?
 
 php ../../../../cmd.php xf-dev:import --addon=Hampel/Geoblock
 php ../../../../cmd.php xf-addon:export Hampel/Geoblock
@@ -42,9 +44,9 @@ lookup goes to the reader directly rather than through `getIpGeo()`, so nothing 
 It exists because `validate --strict --unattended` is one command line a monitor runs against every
 add-on, and an unknown option fails that line. Two tests pin it; do not remove it as unused.
 
-`build.json` runs `composer install --no-dev` into the build, removes `phpunit.xml`, `tests/`,
-`TESTING.md` and both Claude files, then moves the remaining root `*.md` to the zip root. **The
-`rm` line has to stay before the `mv`**, or it silently matches nothing.
+`build.json` runs `composer install --no-dev` into the build, removes `phpunit.xml`,
+`phpstan.neon`, `tests/`, `TESTING.md` and both Claude files, then moves the remaining root `*.md`
+to the zip root. **The `rm` line has to stay before the `mv`**, or it silently matches nothing.
 
 ## The PHP floor is 7.4, set by our own syntax
 

@@ -269,9 +269,9 @@ EOF
   clean, while the report trait had required 7.4 since the day it was copied in. 1.5.0 shipped and
   was published that way; 1.5.1 raised the floor. Agreement between declarations is not evidence.
 
-* Build the release and unzip it: `vendor/` present, and `tests/`, `phpunit.xml`, `TESTING.md`
-  and the Claude files absent. Read the listing with `unzip -Z1`, not `unzip -l | awk`, which
-  truncates any path containing a space. Ignore `vendor/**/tests/` hits — upstream packages ship
+* Build the release and unzip it: `vendor/` present, and `tests/`, `phpunit.xml`, `phpstan.neon`,
+  `TESTING.md` and the Claude files absent. Read the listing with `unzip -Z1`, not
+  `unzip -l | awk`, which truncates any path containing a space. Ignore `vendor/**/tests/` hits — upstream packages ship
   their own. Sweep for dotfiles with the anchored pattern, which catches the zip **root** as well
   as nested directories — the root is where `build.json`'s `rm` line operates:
 
