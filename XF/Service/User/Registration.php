@@ -30,7 +30,6 @@ class Registration extends XFCP_Registration
         /** @var Maxmind $api */
         $api = $this->app->get('geoblock');
 
-        /** @var \Hampel\Geoblock\IpGeo $geo */
         $geo = $api->getIpGeo($ip);
         if ($geo && $geo->isInEu() && !Approved::inList($geo->getIsoCode()))
         {

@@ -56,7 +56,7 @@ class Tools extends XFCP_Tools
 			$test = $this->filter('test', 'str');
 			$options = $this->filter('options', 'array');
 
-			/** @var AbstractTest $tester */
+			/** @var AbstractTest|null $tester */
 			$tester = $this->app->container()->create('geoblock.test', $test, [$this, $options]);
 			if ($tester)
 			{

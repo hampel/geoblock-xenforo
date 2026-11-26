@@ -18,6 +18,8 @@ class GeoIp extends Finder
 			$ip = '';
 		}
 
-		return $this->where('ip', $ip)->fetchOne();
+		$entity = $this->where('ip', $ip)->fetchOne();
+
+		return $entity instanceof \Hampel\Geoblock\Entity\GeoIp ? $entity : null;
 	}
 }

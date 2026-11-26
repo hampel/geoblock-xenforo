@@ -154,7 +154,6 @@ class SubcontainerTest extends TestCase
 			$mock->expects()->updateCache()->never();
 		});
 
-		/** @var IpGeo $geo */
 		$geo = $this->geoblock->getIpGeo($ip);
 
 		$this->assertNull($geo);

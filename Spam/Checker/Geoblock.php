@@ -1,6 +1,5 @@
 <?php namespace Hampel\Geoblock\Spam\Checker;
 
-use Hampel\Geoblock\IpGeo;
 use Hampel\Geoblock\Option\Denied;
 use Hampel\Geoblock\Option\Approved;
 use Hampel\Geoblock\SubContainer\Maxmind;
@@ -23,7 +22,6 @@ class Geoblock extends AbstractProvider implements UserCheckerInterface
 		/** @var Maxmind $api */
 		$api = $this->app->get('geoblock');
 
-		/** @var IpGeo $geo */
 		$geo = $api->getIpGeo($ip);
 		if (!$geo)
 		{
