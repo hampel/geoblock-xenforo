@@ -90,6 +90,11 @@ class ErrorLogPrefixTest extends TestCase
 
 		foreach ($iterator AS $file)
 		{
+			if (!$file instanceof \SplFileInfo)
+			{
+				continue;
+			}
+
 			$path = $file->getPathname();
 			$relative = substr($path, strlen($root) + 1);
 

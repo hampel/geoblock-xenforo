@@ -21,7 +21,7 @@ class GeoblockTest extends AbstractTest
 			return false;
 		}
 
-		$ip = $this->data['ip'];
+		$ip = is_string($this->data['ip']) ? $this->data['ip'] : '';
 		$bypass = isset($this->data['bypass']) ? true : false;
 
 		try

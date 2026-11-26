@@ -16,7 +16,7 @@ class IsoDeciderTest extends AbstractTest
 	 */
 	public function run()
 	{
-		$isocode = strtoupper($this->data['isocode']);
+		$isocode = strtoupper(is_string($this->data['isocode']) ? $this->data['isocode'] : '');
 		$ineu = isset($this->data['eu']) ? true : false;
 
 		if (empty($isocode))

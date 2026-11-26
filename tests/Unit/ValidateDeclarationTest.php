@@ -123,7 +123,7 @@ class ValidateDeclarationTest extends TestCase
 	}
 
 	/**
-	 * @return array<string, array<string, mixed>>
+	 * @return array<string, array{class: class-string, checks: array<string, array{label: string, method: string, api?: bool}>}>
 	 */
 	private function validators(): array
 	{

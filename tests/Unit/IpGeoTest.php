@@ -51,7 +51,7 @@ class IpGeoTest extends TestCase
 
 	public function test_can_be_created_from_country(): void
 	{
-		$raw = json_decode($this->getMockData('1.1.1.1-country.json'), true);
+		$raw = $this->getMockJson('1.1.1.1-country.json');
 		$country = new Country($raw);
 
 		$geo = IpGeo::newFromModel($country);
@@ -90,7 +90,7 @@ class IpGeoTest extends TestCase
 
 	public function test_country_has_no_country_record(): void
 	{
-		$raw = json_decode($this->getMockData('4.4.4.4-country.json'), true);
+		$raw = $this->getMockJson('4.4.4.4-country.json');
 		$country = new Country($raw);
 
 		$geo = IpGeo::newFromModel($country);
@@ -105,7 +105,7 @@ class IpGeoTest extends TestCase
 
 	public function test_country_has_no_country_or_registered_country_record(): void
 	{
-		$raw = json_decode($this->getMockData('2.2.2.2-country.json'), true);
+		$raw = $this->getMockJson('2.2.2.2-country.json');
 		$country = new Country($raw);
 
 		$geo = IpGeo::newFromModel($country);
@@ -120,7 +120,7 @@ class IpGeoTest extends TestCase
 
 	public function test_country_has_only_continent_record(): void
 	{
-		$raw = json_decode($this->getMockData('3.3.3.3-country.json'), true);
+		$raw = $this->getMockJson('3.3.3.3-country.json');
 		$country = new Country($raw);
 
 		$geo = IpGeo::newFromModel($country);
@@ -135,7 +135,7 @@ class IpGeoTest extends TestCase
 
 	public function test_convert_to_array(): void
 	{
-		$raw = json_decode($this->getMockData('1.1.1.1-country.json'), true);
+		$raw = $this->getMockJson('1.1.1.1-country.json');
 		$country = new Country($raw);
 
 		$geo = IpGeo::newFromModel($country);

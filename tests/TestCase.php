@@ -39,6 +39,20 @@ abstract class TestCase extends BaseTestCase
 	}
 
 	/**
+	 * A JSON fixture decoded to an array, failing the test if it is not one.
+	 *
+	 * @return array<string, mixed>
+	 */
+	protected function getMockJson(string $file): array
+	{
+		$data = json_decode($this->getMockData($file), true);
+		$this->assertIsArray($data, "{$file} is not a JSON object");
+
+		/** @var array<string, mixed> $data */
+		return $data;
+	}
+
+	/**
 	 * What file_get_contents(), file() and the filesystem's read() return, with their false on
 	 * failure turned into a failed assertion naming what could not be read.
 	 *

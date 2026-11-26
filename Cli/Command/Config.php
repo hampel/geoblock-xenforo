@@ -56,7 +56,7 @@ class Config extends Command
 
 		$this->heading('Geoblock');
 		$addOn = $app->addOnManager()->getById('Hampel/Geoblock');
-		$this->detail('add-on', $addOn ? (string) $addOn->getJson()['version_string'] : '');
+		$this->detail('add-on', $addOn ? $this->versionString($addOn->getJson()) : '');
 		$this->detail('XenForo', \XF::$version);
 		$this->detail('test mode', TestMode::isEnabled()
 			? 'ON - every lookup returns a canned result' : 'off');
@@ -78,7 +78,7 @@ class Config extends Command
 				return (int) $geoblock->maxmind()->metadata()->buildEpoch;
 			});
 
-			if ($built)
+			if (is_int($built) && $built)
 			{
 				$days = (int) floor((\XF::$time - $built) / 86400);
 				$this->detail('built', gmdate('Y-m-d', $built) . ", {$days} days ago");
@@ -113,5 +113,13 @@ class Config extends Command
 		}
 
 		return count($codes) . ': ' . implode(' ', $codes);
+	}
+
+	/**
+	 * @param array<string, mixed> $json addon.json, as the add-on manager read it
+	 */
+	private function versionString(array $json): string
+	{
+		return is_string($json['version_string'] ?? null) ? $json['version_string'] : '';
 	}
 }

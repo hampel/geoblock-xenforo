@@ -75,7 +75,7 @@ class Listener
 	 * never fired, so on a forum without it this method is never called and costs nothing - keep
 	 * it to strings and nothing from that add-on's namespace.
 	 *
-	 * @param array<string, array<string, mixed>> $declarations
+	 * @param array<string, array{options?: list<string>, config?: array<string, list<string>>}> $declarations
 	 *
 	 * @return void
 	 */
@@ -96,7 +96,7 @@ class Listener
 	 * reason as the redaction above. A check added to HealthCheck is declared here in the same
 	 * commit; tests/Unit/ValidateDeclarationTest.php fails until it is.
 	 *
-	 * @param array<string, array<string, mixed>> $validators
+	 * @param array<string, array{class: class-string, checks: array<string, array{label: string, method: string, api?: bool}>}> $validators
 	 *
 	 * @return void
 	 */

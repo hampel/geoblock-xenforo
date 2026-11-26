@@ -86,7 +86,7 @@ class IpGeo
 	}
 
 	/**
-	 * @param array<string, mixed> $geo
+	 * @param array{ip?: string, iso_code?: string, name?: string, eu?: bool|null} $geo
 	 *
 	 * @return IpGeo|null
 	 */

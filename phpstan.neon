@@ -6,7 +6,7 @@ includes:
     - vendor/phpstan/phpstan-mockery/extension.neon
 
 parameters:
-    level: 8
+    level: 9
 
     paths:
         - .
@@ -53,3 +53,10 @@ parameters:
             message: '#^Access to an undefined property Mockery\\MockInterface::\$lookup_date\.$#'
             path: tests/Unit/GeoIpRepoTest.php
             count: 2
+        # The test asserts the Admin API's contract at runtime, and the listener's docblock now
+        # states the same contract, so PHPStan reads the check as already decided. It stays: the
+        # suite runs where this analysis does not.
+        -
+            identifier: method.alreadyNarrowedType
+            path: tests/Unit/ValidateDeclarationTest.php
+            count: 1

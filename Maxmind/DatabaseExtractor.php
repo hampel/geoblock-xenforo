@@ -378,7 +378,10 @@ class DatabaseExtractor
 	 */
 	protected function getAbstractedTempPath()
 	{
-		return sprintf($this->app->config('tempDataPath'), 'internal-data://');
+		$format = $this->app->config('tempDataPath');
+
+		// XenForo's own default, should a config.php override it with something that is not a string
+		return sprintf(is_string($format) ? $format : '%s/temp', 'internal-data://');
 	}
 
 	/**
@@ -399,6 +402,11 @@ class DatabaseExtractor
 	{
 		foreach ($archive as $contents)
 		{
+			if (!$contents instanceof \PharFileInfo)
+			{
+				continue;
+			}
+
 			if ($contents->isFile())
 			{
 				if ($contents->getExtension() == 'mmdb')
@@ -408,7 +416,7 @@ class DatabaseExtractor
 			}
 			elseif ($contents->isDir())
 			{
-				return $this->recurseArchive(new \PharData($contents), $contents->getBasename());
+				return $this->recurseArchive(new \PharData($contents->getPathname()), $contents->getBasename());
 			}
 		}
 

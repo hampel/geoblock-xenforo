@@ -59,7 +59,7 @@ class SecretsDeclarationTest extends TestCase
 				continue;
 			}
 
-			$members = json_decode($this->readable(file_get_contents($file), $file), true)['sub_options'] ?? [];
+			$members = $this->subOptions($file);
 			if (isset($parts[1]) && !in_array($parts[1], $members, true)
 				&& !in_array('*', $members, true))
 			{
@@ -87,7 +87,7 @@ class SecretsDeclarationTest extends TestCase
 
 			// a credential usually sits beside a switch inside one array option, under a member
 			// name that no option id matches - so walk the members too
-			foreach (json_decode($this->readable(file_get_contents($file), $file), true)['sub_options'] ?? [] AS $member)
+			foreach ($this->subOptions($file) AS $member)
 			{
 				$path = "{$optionId}.{$member}";
 
@@ -104,7 +104,7 @@ class SecretsDeclarationTest extends TestCase
 	// ------------------------------------------------------------
 
 	/**
-	 * @return array<string, array<string, mixed>>
+	 * @return array<string, array{options?: list<string>, config?: array<string, list<string>>}>
 	 */
 	private function declarations(): array
 	{
@@ -115,7 +115,7 @@ class SecretsDeclarationTest extends TestCase
 	}
 
 	/**
-	 * @return array<string, mixed>
+	 * @return array{options: list<string>, config: array<string, list<string>>}
 	 */
 	private function declared(): array
 	{
@@ -143,5 +143,18 @@ class SecretsDeclarationTest extends TestCase
 	private function addOnRoot(): string
 	{
 		return dirname(__DIR__, 2);
+	}
+
+	/**
+	 * The member names of an array option, from its exported JSON; none for any other option.
+	 *
+	 * @return list<string>
+	 */
+	private function subOptions(string $file): array
+	{
+		$json = json_decode($this->readable(file_get_contents($file), $file), true);
+		$members = is_array($json) && is_array($json['sub_options'] ?? null) ? $json['sub_options'] : [];
+
+		return array_values(array_filter($members, 'is_string'));
 	}
 }

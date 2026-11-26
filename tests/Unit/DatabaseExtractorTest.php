@@ -59,7 +59,7 @@ class DatabaseExtractorTest extends TestCase
 
 		// unconditional: has() does not reliably report directories, so a guard here silently
 		// skips the cleanup and leaks the destination into the next test
-		$temp = sprintf($this->app()->config('tempDataPath'), 'internal-data://') . '/maxmind';
+		$temp = $this->tempDir();
 
 		foreach (['internal-data://geoblock-test', $temp] AS $dir)
 		{
@@ -168,7 +168,7 @@ class DatabaseExtractorTest extends TestCase
 
 		$this->extractor->updateDatabase('key_foo', $this->dest);
 
-		$temp = sprintf($this->app()->config('tempDataPath'), 'internal-data://') . '/maxmind';
+		$temp = $this->tempDir();
 
 		$this->assertFalse($this->app()->fs()->has($temp), 'temporary directory was left behind');
 	}
@@ -397,5 +397,14 @@ class DatabaseExtractorTest extends TestCase
 	protected function archiveWithoutDatabase(): string
 	{
 		return $this->getMockData('GeoLite2-NoDatabase.tar.gz');
+	}
+
+	/** where the extractor unpacks, built as it builds it */
+	protected function tempDir(): string
+	{
+		$format = $this->app()->config('tempDataPath');
+		$this->assertIsString($format);
+
+		return sprintf($format, 'internal-data://') . '/maxmind';
 	}
 }

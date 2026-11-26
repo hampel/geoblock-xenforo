@@ -54,7 +54,7 @@ class Validate extends Command
 
 		$this->heading('Geoblock');
 		$addOn = $app->addOnManager()->getById('Hampel/Geoblock');
-		$this->detail('add-on', $addOn ? (string) $addOn->getJson()['version_string'] : '');
+		$this->detail('add-on', $addOn ? $this->versionString($addOn->getJson()) : '');
 		$this->detail('XenForo', \XF::$version);
 
 		$this->checkSection('Configuration');
@@ -81,7 +81,12 @@ class Validate extends Command
 	 */
 	private function rows(string $label, callable $check): void
 	{
-		foreach ((array) $this->probe($label, $check) as $row)
+		// probe() returns whatever the check returned, which HealthCheck declares; the trait is a
+		// copy of Hampel/Monolog's and stays untyped here, so the type is restated rather than inferred
+		/** @var array<int, array{string, string, string}>|null $rows */
+		$rows = $this->probe($label, $check);
+
+		foreach ($rows ?? [] as $row)
 		{
 			[$outcome, $rowLabel, $detail] = $row;
 
@@ -93,5 +98,13 @@ class Validate extends Command
 				default: $this->checkSkip($rowLabel, $detail);
 			}
 		}
+	}
+
+	/**
+	 * @param array<string, mixed> $json addon.json, as the add-on manager read it
+	 */
+	private function versionString(array $json): string
+	{
+		return is_string($json['version_string'] ?? null) ? $json['version_string'] : '';
 	}
 }
