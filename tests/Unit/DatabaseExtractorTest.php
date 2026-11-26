@@ -372,7 +372,8 @@ class DatabaseExtractorTest extends TestCase
 
 		foreach ($this->getErrors() AS $error)
 		{
-			$message = is_string($error) ? $error : (is_array($error) ? ($error['message'] ?? '') : '');
+			// each entry is the array the error fake records, 'message' always among it
+			$message = is_array($error) ? ($error['message'] ?? '') : '';
 			$logged .= is_string($message) ? $message : '';
 		}
 
