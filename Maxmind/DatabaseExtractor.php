@@ -310,11 +310,12 @@ class DatabaseExtractor
 	{
 		$fs = $this->app->fs();
 
+		/** @var array<int, array{type: string, path: string, filesystem: string, extension?: string}> $contents flysystem 1.x's listing, which its MountManager does not type */
 		$contents = $fs->listContents($source, true);
 
 		foreach ($contents as $object)
 		{
-			if ($object['type'] == 'file' && $object['extension'] == 'mmdb')
+			if ($object['type'] == 'file' && ($object['extension'] ?? '') == 'mmdb')
 			{
 				$sourceFile = sprintf("%s://%s", $object['filesystem'], $object['path']);
 				if ($fs->has($dest))

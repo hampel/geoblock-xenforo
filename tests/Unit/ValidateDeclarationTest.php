@@ -159,7 +159,9 @@ class ValidateDeclarationTest extends TestCase
 			return "{$mockPath}/country.mmdb";
 		});
 
-		$mockFs = new EventableFilesystem(FsMounts::getLocalAdapter($mockPath),
+		$mockAdapter = FsMounts::getLocalAdapter($mockPath);
+		$this->assertInstanceOf(AdapterInterface::class, $mockAdapter);
+		$mockFs = new EventableFilesystem($mockAdapter,
 			['visibility' => AdapterInterface::VISIBILITY_PUBLIC]);
 		$this->app()->fs()->mountFilesystem('mock', $mockFs);
 

@@ -25,10 +25,11 @@ class Geoblock extends AbstractProvider implements UserCheckerInterface
 	 */
 	public function check(\XF\Entity\User $user, array $extraParams = [])
 	{
+		/** @var string $ip core's getIp() is untyped, and returns a string */
 		$ip = $this->app()->request()->getIp(true);
 
 		/** @var Maxmind $api */
-		$api = $this->app->get('geoblock');
+		$api = $this->app()->get('geoblock');
 
 		$geo = $api->getIpGeo($ip);
 		if (!$geo)

@@ -362,6 +362,7 @@ class CommandsTest extends TestCase
 		});
 
 		$mockAdapter = FsMounts::getLocalAdapter($mockPath);
+		$this->assertInstanceOf(AdapterInterface::class, $mockAdapter);
 		$mockFs = new EventableFilesystem($mockAdapter, ['visibility' => AdapterInterface::VISIBILITY_PUBLIC]);
 		$this->app()->fs()->mountFilesystem('mock', $mockFs);
 

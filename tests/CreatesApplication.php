@@ -16,7 +16,7 @@ trait CreatesApplication
 
 		\XF::start($this->rootDir);
 
-        $options['xf-addons'] = $this->addonsToLoad ?: [];
+        $options = ['xf-addons' => $this->addonsToLoad ?: []];
 
         return \XF::setupApp('Hampel\Testing\App', $options);
     }

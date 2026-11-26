@@ -112,9 +112,9 @@ class GeoIpRepoTest extends TestCase
 		{
 			$ipBinary = Ip::convertIpStringToBinary($ip);
 
-			$mock->expects()->where('ip', '=', $ipBinary)->once()->andReturnSelf();
-			$mock->expects()->fetchOne()->once()->andReturns($geoip);
-			$mock->expects()->getGeoIp($ip)->once()->andReturns($geoip);
+			$mock->expects('where')->with('ip', '=', $ipBinary)->once()->andReturnSelf();
+			$mock->expects('fetchOne')->withNoArgs()->once()->andReturns($geoip);
+			$mock->expects('getGeoIp')->with($ip)->once()->andReturns($geoip);
 		});
 
 		$geoip->ip = $ip;
@@ -141,12 +141,12 @@ class GeoIpRepoTest extends TestCase
 		 * ... but that's okay - we'll use a fake mock class rather than inherit from the base class (2nd parameter)
 		 */
 		$entity = $this->mockEntity('Hampel\Geoblock:GeoIp', false, function ($mock) use ($data) {
-			$mock->expects()->bulkset($data)->once();
-			$mock->expects()->save()->once();
+			$mock->expects('bulkset')->with($data)->once();
+			$mock->expects('save')->withNoArgs()->once();
 		});
 
 		$this->mockFinder('Hampel\Geoblock:GeoIp', function ($mock) use ($entity, $ip) {
-			$mock->expects()->getGeoIp($ip)->once()->andReturns($entity);
+			$mock->expects('getGeoIp')->with($ip)->once()->andReturns($entity);
 		});
 
 		$this->repo->updateDb($ipgeo);
@@ -166,12 +166,12 @@ class GeoIpRepoTest extends TestCase
 		 * ... but that's okay - we'll use a fake mock class rather than inherit from the base class (2nd parameter)
 		 */
 		$entity = $this->mockEntity('Hampel\Geoblock:GeoIp', false, function ($mock) use ($data) {
-			$mock->expects()->bulkset($data)->once();
-			$mock->expects()->save()->once();
+			$mock->expects('bulkset')->with($data)->once();
+			$mock->expects('save')->withNoArgs()->once();
 		});
 
 		$this->mockFinder('Hampel\Geoblock:GeoIp', function ($mock) use ($ip) {
-			$mock->expects()->getGeoIp($ip)->once()->andReturns(null);
+			$mock->expects('getGeoIp')->with($ip)->once()->andReturns(null);
 		});
 
 		$this->repo->updateDb($ipgeo);
@@ -185,7 +185,7 @@ class GeoIpRepoTest extends TestCase
 		$this->mockDatabase(function ($mock) {
 			$cutoff = \XF::$time - 86400;
 
-			$mock->expects()->delete('xf_geoblock_cache', 'lookup_date < ?', $cutoff);
+			$mock->expects('delete')->with('xf_geoblock_cache', 'lookup_date < ?', $cutoff);
 		});
 
 		$repo = $this->app()->repository('Hampel\Geoblock:GeoIp');

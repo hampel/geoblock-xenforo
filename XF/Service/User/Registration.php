@@ -31,6 +31,7 @@ class Registration extends XFCP_Registration
             return; // stop if user already rejected
         }
 
+        /** @var string $ip core's getIp() is untyped, and returns a string */
         $ip = $this->app->request()->getIp(true);
 
         /** @var Maxmind $api */

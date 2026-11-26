@@ -55,7 +55,7 @@ class RegistrationEuTest extends TestCase
 
 		// Entity::__get() delegates to get(), so get() is the seam - mocking __get() alone
 		// leaves the real one running and it calls straight through to an unmocked get().
-		$user->allows()->get('user_state')->andReturns($state);
+		$user->allows('get')->with('user_state')->andReturns($state);
 
 		return $user;
 	}
@@ -67,19 +67,19 @@ class RegistrationEuTest extends TestCase
 	{
 		return $this->mock('geoblock', Maxmind::class, function ($mock) use ($return) {
 			// a dotted string, never binary - see the class docblock
-			$mock->expects()->getIpGeo($this->ip)->once()->andReturns($return);
+			$mock->expects('getIpGeo')->with($this->ip)->once()->andReturns($return);
 
 			// building the real spam userChecker fires this add-on's own spam_user_providers
 			// listener, which asks whether MaxMind is configured before registering the provider.
 			// false keeps the provider out of the way; the EU path does not go through it.
-			$mock->allows()->isConfigured()->andReturns(false);
+			$mock->allows('isConfigured')->withNoArgs()->andReturns(false);
 		});
 	}
 
 	protected function expectIp(): void
 	{
 		$this->mockRequest(function ($mock) {
-			$mock->expects()->getIp(true)->once()->andReturns($this->ip);
+			$mock->expects('getIp')->with(true)->once()->andReturns($this->ip);
 		});
 	}
 
@@ -108,7 +108,7 @@ class RegistrationEuTest extends TestCase
 		$this->expectLookup(new IpGeo($this->ip, 'DE', 'Germany', true));
 
 		$user = $this->user();
-		$user->expects()->rejectUser(m::any())->once();
+		$user->expects('rejectUser')->with(m::any())->once();
 
 		$this->service($user)->geoblockCheckEu();
 	}
@@ -120,7 +120,7 @@ class RegistrationEuTest extends TestCase
 		$this->expectLookup(new IpGeo($this->ip, 'DE', 'Germany', true));
 
 		$user = $this->user();
-		$user->expects()->rejectUser(m::any())->never();
+		$user->expects('rejectUser')->with(m::any())->never();
 
 		$this->service($user)->geoblockCheckEu();
 	}
@@ -132,7 +132,7 @@ class RegistrationEuTest extends TestCase
 		$this->expectLookup(new IpGeo($this->ip, 'US', 'United States', false));
 
 		$user = $this->user();
-		$user->expects()->rejectUser(m::any())->never();
+		$user->expects('rejectUser')->with(m::any())->never();
 
 		$this->service($user)->geoblockCheckEu();
 	}
@@ -142,11 +142,11 @@ class RegistrationEuTest extends TestCase
 		$this->setOption('geoblockRejectEu', 1);
 
 		$user = $this->user('rejected');
-		$user->expects()->rejectUser(m::any())->never();
+		$user->expects('rejectUser')->with(m::any())->never();
 
 		// no lookup at all - the early return happens before the IP is read
 		$this->mock('geoblock', Maxmind::class, function ($mock) {
-			$mock->expects()->getIpGeo(m::any())->never();
+			$mock->expects('getIpGeo')->with(m::any())->never();
 		});
 
 		$this->service($user)->geoblockCheckEu();

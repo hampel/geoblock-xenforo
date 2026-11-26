@@ -34,7 +34,7 @@ class SpamCheckerTest extends TestCase
 		$this->provider = new Geoblock($this->checker, $this->app());
 
 		$this->mockRequest(function ($mock) {
-			$mock->expects()->getIp(true)->once()->andReturns($this->ip);
+			$mock->expects('getIp')->with(true)->once()->andReturns($this->ip);
 		});
 	}
 
@@ -42,7 +42,7 @@ class SpamCheckerTest extends TestCase
 	{
 		$this->expectIpGeo($this->ip, null);
 
-		$this->checker->expects()->logDecision('Geoblock', 'allowed')->once();
+		$this->checker->expects('logDecision')->with('Geoblock', 'allowed')->once();
 
 		$this->provider->check($this->getUser());
 	}
@@ -53,7 +53,7 @@ class SpamCheckerTest extends TestCase
 
 		$this->setOption('geoblockApproved', 'XX');
 
-		$this->checker->expects()->logDecision('Geoblock', 'allowed')->once();
+		$this->checker->expects('logDecision')->with('Geoblock', 'allowed')->once();
 
 		$this->provider->check($this->getUser());
 	}
@@ -64,7 +64,7 @@ class SpamCheckerTest extends TestCase
 
 		$this->setOption('geoblockApproved', 'WW, XX,YY,  ZZ');
 
-		$this->checker->expects()->logDecision('Geoblock', 'allowed')->once();
+		$this->checker->expects('logDecision')->with('Geoblock', 'allowed')->once();
 
 		$this->provider->check($this->getUser());
 	}
@@ -79,8 +79,8 @@ class SpamCheckerTest extends TestCase
 			'geoblockRejectDenied' => 0,
 		]);
 
-		$this->checker->expects()->logDecision('Geoblock', 'moderated')->once();
-		$this->checker->expects()->logDetail('Geoblock', 'geoblock_registration_denied_list', [])->once();
+		$this->checker->expects('logDecision')->with('Geoblock', 'moderated')->once();
+		$this->checker->expects('logDetail')->with('Geoblock', 'geoblock_registration_denied_list', [])->once();
 
 		$this->provider->check($this->getUser());
 	}
@@ -95,8 +95,8 @@ class SpamCheckerTest extends TestCase
 			'geoblockRejectDenied' => 1,
 		]);
 
-		$this->checker->expects()->logDecision('Geoblock', 'denied')->once();
-		$this->checker->expects()->logDetail('Geoblock', 'geoblock_registration_denied_list', [])->once();
+		$this->checker->expects('logDecision')->with('Geoblock', 'denied')->once();
+		$this->checker->expects('logDetail')->with('Geoblock', 'geoblock_registration_denied_list', [])->once();
 
 		$this->provider->check($this->getUser());
 	}
@@ -111,7 +111,7 @@ class SpamCheckerTest extends TestCase
 			'geoblockModerateOthers' => 0,
 		]);
 
-		$this->checker->expects()->logDecision('Geoblock', 'allowed')->once();
+		$this->checker->expects('logDecision')->with('Geoblock', 'allowed')->once();
 
 		$this->provider->check($this->getUser());
 	}
@@ -126,8 +126,8 @@ class SpamCheckerTest extends TestCase
 			'geoblockModerateOthers' => 1,
 		]);
 
-		$this->checker->expects()->logDecision('Geoblock', 'moderated')->once();
-		$this->checker->expects()->logDetail('Geoblock', 'geoblock_registration_neither_allowed_nor_denied', [])->once();
+		$this->checker->expects('logDecision')->with('Geoblock', 'moderated')->once();
+		$this->checker->expects('logDetail')->with('Geoblock', 'geoblock_registration_neither_allowed_nor_denied', [])->once();
 
 		$this->provider->check($this->getUser());
 	}
@@ -136,8 +136,8 @@ class SpamCheckerTest extends TestCase
 
 	protected function expectIpGeo(string $ip, ?IpGeo $return): void
 	{
-		$this->api->expects()
-		          ->getIpGeo($ip)
+		$this->api->expects('getIpGeo')
+		          ->with($ip)
 		          ->once()
 		          ->andReturns($return);
 	}

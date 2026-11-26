@@ -104,9 +104,9 @@ class SubcontainerTest extends TestCase
 		$ipGeo = new IpGeo($ip, '??', 'foo');
 
 		$this->mockRepository('Hampel\Geoblock:GeoIp', function ($mock) use ($ip, $ipGeo) {
-			$mock->expects()->checkPrivateOrReserved()->with($ip)->andReturn($ipGeo);
-			$mock->expects()->getFromCache()->never();
-			$mock->expects()->getFromDb()->never();
+			$mock->expects('checkPrivateOrReserved')->withNoArgs()->with($ip)->andReturn($ipGeo);
+			$mock->expects('getFromCache')->withNoArgs()->never();
+			$mock->expects('getFromDb')->withNoArgs()->never();
 		});
 
 		/** @var IpGeo $geo */
@@ -126,9 +126,9 @@ class SubcontainerTest extends TestCase
 		$ipGeo = new IpGeo($ip, 'XX', 'foo');
 
 		$this->mockRepository('Hampel\Geoblock:GeoIp', function ($mock) use ($ip, $ipGeo) {
-			$mock->expects()->checkPrivateOrReserved()->with($ip)->andReturn(null);
-			$mock->expects()->getFromCache()->with($ip)->andReturn($ipGeo);
-			$mock->expects()->getFromDb()->never();
+			$mock->expects('checkPrivateOrReserved')->withNoArgs()->with($ip)->andReturn(null);
+			$mock->expects('getFromCache')->withNoArgs()->with($ip)->andReturn($ipGeo);
+			$mock->expects('getFromDb')->withNoArgs()->never();
 		});
 
 		/** @var IpGeo $geo */
@@ -148,10 +148,10 @@ class SubcontainerTest extends TestCase
 		$ip = '1.1.1.1';
 
 		$this->mockRepository('Hampel\Geoblock:GeoIp', function ($mock) use ($ip) {
-			$mock->expects()->checkPrivateOrReserved()->with($ip)->andReturn(null);
-			$mock->expects()->getFromCache()->with($ip)->andReturn(null);
-			$mock->expects()->getFromDb()->with($ip)->andReturn(null);
-			$mock->expects()->updateCache()->never();
+			$mock->expects('checkPrivateOrReserved')->withNoArgs()->with($ip)->andReturn(null);
+			$mock->expects('getFromCache')->withNoArgs()->with($ip)->andReturn(null);
+			$mock->expects('getFromDb')->withNoArgs()->with($ip)->andReturn(null);
+			$mock->expects('updateCache')->withNoArgs()->never();
 		});
 
 		$geo = $this->geoblock->getIpGeo($ip);
@@ -167,10 +167,10 @@ class SubcontainerTest extends TestCase
 		$ipGeo = new IpGeo($ip, 'XX', 'foo');
 
 		$this->mockRepository('Hampel\Geoblock:GeoIp', function ($mock) use ($ip, $ipGeo) {
-			$mock->expects()->checkPrivateOrReserved()->with($ip)->andReturn(null);
-			$mock->expects()->getFromCache()->with($ip)->andReturn(null);
-			$mock->expects()->getFromDb()->with($ip)->andReturn($ipGeo);
-			$mock->expects()->updateCache()->with($ipGeo);
+			$mock->expects('checkPrivateOrReserved')->withNoArgs()->with($ip)->andReturn(null);
+			$mock->expects('getFromCache')->withNoArgs()->with($ip)->andReturn(null);
+			$mock->expects('getFromDb')->withNoArgs()->with($ip)->andReturn($ipGeo);
+			$mock->expects('updateCache')->withNoArgs()->with($ipGeo);
 		});
 
 		/** @var IpGeo $geo */
@@ -190,10 +190,10 @@ class SubcontainerTest extends TestCase
 		$ip = '1.1.1.1';
 
 		$this->mockRepository('Hampel\Geoblock:GeoIp', function ($mock) use ($ip) {
-			$mock->expects()->checkPrivateOrReserved()->with($ip)->andReturn(null);
-			$mock->expects()->getFromCache()->never();
-			$mock->expects()->updateDb()->never();
-			$mock->expects()->updateCache()->never();
+			$mock->expects('checkPrivateOrReserved')->withNoArgs()->with($ip)->andReturn(null);
+			$mock->expects('getFromCache')->withNoArgs()->never();
+			$mock->expects('updateDb')->withNoArgs()->never();
+			$mock->expects('updateCache')->withNoArgs()->never();
 		});
 
 		$geo = $this->geoblock->getIpGeo('1.1.1.1', true);
@@ -211,7 +211,7 @@ class SubcontainerTest extends TestCase
 		$ip = '8.8.8.8';
 
 		$this->mockRepository('Hampel\Geoblock:GeoIp', function ($mock) use ($ip) {
-			$mock->expects()->checkPrivateOrReserved()->with($ip)->andReturn(null);
+			$mock->expects('checkPrivateOrReserved')->withNoArgs()->with($ip)->andReturn(null);
 			$mock->shouldReceive('updateDb')->withArgs(function ($arg) {
 				return $arg instanceof IpGeo;
 			});
@@ -242,7 +242,7 @@ class SubcontainerTest extends TestCase
 		$ip = '1.1.1.1';
 
 		$this->mockRepository('Hampel\Geoblock:GeoIp', function ($mock) use ($ip) {
-			$mock->expects()->checkPrivateOrReserved()->with($ip)->andReturn(null);
+			$mock->expects('checkPrivateOrReserved')->withNoArgs()->with($ip)->andReturn(null);
 		});
 
 		$this->assertNull($this->geoblock->getIpGeo($ip, true));
@@ -326,6 +326,7 @@ class SubcontainerTest extends TestCase
 		});
 
 		$mockAdapter = FsMounts::getLocalAdapter($mockPath);
+		$this->assertInstanceOf(AdapterInterface::class, $mockAdapter);
 		$mockFs = new EventableFilesystem($mockAdapter, ['visibility' => AdapterInterface::VISIBILITY_PUBLIC]);
 		$this->app()->fs()->mountFilesystem('mock', $mockFs);
 

@@ -217,6 +217,24 @@ The framework's helpers do the heavy lifting: `mockRepository()`, `swap()` (for
 - `GeoIpCacheTest` uses `UsesDatabaseTransactions` against the real connection, because only that
   catches a wrong `varbinary(16)` round trip.
 
+## PHPStan is at max
+
+**`phpstan.neon` is at level `max` with no baseline**, through `hampel/xenforo-phpstan`, reached
+2026-11-27. Run `vendor/bin/phpstan analyse` with the suite. Check the forum's shared stub set
+with `generate --check`; never run `generate`, which rewrites the set every add-on on the forum
+reads.
+
+- **Type the add-on's source with docblocks, not native types.** They cost nothing on the 7.4
+  floor, and a native return type on a method overriding core is a fatal in an XFCP chain that
+  PHPStan, reading the add-on alone, cannot see. The tests run only on the toolchain's PHP and
+  take native types.
+- **Mock with the string form, `$mock->expects('method')->with(...)`.** The higher-order
+  `expects()->method(...)` goes through `__call`, which nothing can type, so every call chained
+  after it is `mixed` at level 10. The two are the same expectation to Mockery.
+- **Where core returns `mixed` and the value is always one type** — `getIp()`, `config()`,
+  `getValue()` on a binary column — an inline `@var` says so with the reason. Where it can
+  genuinely be something else, check it.
+
 ## Three conventions that are easy to leave stale
 
 **`Listener::adminApiRedaction()` declares `geoblockLicenseKey` and `geoblockAccountId`**, the two

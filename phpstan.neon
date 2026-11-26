@@ -6,7 +6,9 @@ includes:
     - vendor/phpstan/phpstan-mockery/extension.neon
 
 parameters:
-    level: 9
+    # The highest level PHPStan has, reached 2026-11-27 on hampel/xenforo-phpstan 0.11.6, with two
+    # ignores in the tests and no baseline.
+    level: max
 
     paths:
         - .
@@ -38,14 +40,6 @@ parameters:
                 extractor: Hampel\Geoblock\Maxmind\DatabaseExtractor
 
     ignoreErrors:
-        # Mockery's higher-order form, $mock->expects()->method($args), resolves the method through
-        # __call on a message object neither PHPStan nor phpstan-mockery can type. The tests use it
-        # throughout; rewriting them to shouldReceive('method') would check nothing more, because a
-        # method named in a string is no more verified than one named through __call.
-        -
-            identifier: method.notFound
-            message: '#^Call to an undefined method Mockery\\(Expects)?HigherOrderMessage::#'
-            path: tests/*
         # updateDb() writes lookup_date onto a standalone mock, built without inheriting the entity
         # because a mocked entity cannot save(), so the property exists only at runtime.
         -

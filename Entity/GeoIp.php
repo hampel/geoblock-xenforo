@@ -53,7 +53,9 @@ class GeoIp extends Entity
 	 */
 	public function getIp()
 	{
-		$ip = Ip::convertIpBinaryToString($this->getValue('ip'));
+		/** @var string $binary the column is varbinary(16), which getValue() does not know */
+		$binary = $this->getValue('ip');
+		$ip = Ip::convertIpBinaryToString($binary);
 
 		// false on failure, though core declares bool|string
 		return is_string($ip) ? $ip : '';

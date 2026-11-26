@@ -1,5 +1,6 @@
 <?php namespace Tests\Unit;
 
+use Psr\Http\Message\RequestInterface;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
@@ -226,7 +227,7 @@ class DatabaseExtractorTest extends TestCase
 
 		$this->assertTrue($this->extractor->updateDatabase('key_foo', $this->dest, '123456'));
 
-		$requests = array_values($this->getHttpRequests());
+		$requests = $this->httpRequests();
 
 		$this->assertCount(2, $requests, 'the redirect was not followed, so nothing here was proved');
 		$this->assertSame('Basic ' . base64_encode('123456:key_foo'),
@@ -371,7 +372,8 @@ class DatabaseExtractorTest extends TestCase
 
 		foreach ($this->getErrors() AS $error)
 		{
-			$logged .= is_string($error) ? $error : ($error['message'] ?? '');
+			$message = is_string($error) ? $error : (is_array($error) ? ($error['message'] ?? '') : '');
+			$logged .= is_string($message) ? $message : '';
 		}
 
 		return $logged;
@@ -380,10 +382,10 @@ class DatabaseExtractorTest extends TestCase
 	/** every URL requested in this test, flattened, so an assertion covers all of them at once */
 	protected function requestedUrls(): string
 	{
-		$urls = array_map(function ($request)
+		$urls = array_map(function (RequestInterface $request)
 		{
 			return (string) $request->getUri();
-		}, $this->getHttpRequests());
+		}, $this->httpRequests());
 
 		return implode(' ', $urls);
 	}
@@ -406,5 +408,19 @@ class DatabaseExtractorTest extends TestCase
 		$this->assertIsString($format);
 
 		return sprintf($format, 'internal-data://') . '/maxmind';
+	}
+
+	/**
+	 * The faked client's requests, checked to be requests, since the framework returns a bare array.
+	 *
+	 * @return list<RequestInterface>
+	 */
+	protected function httpRequests(): array
+	{
+		$requests = array_values($this->getHttpRequests());
+		$this->assertContainsOnlyInstancesOf(RequestInterface::class, $requests);
+
+		/** @var list<RequestInterface> $requests */
+		return $requests;
 	}
 }

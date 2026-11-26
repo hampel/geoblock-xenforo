@@ -34,10 +34,10 @@ class IpGeoTest extends TestCase
 	public function test_can_be_created_from_entity(): void
 	{
 		$entity = m::mock('Hampel\Geoblock\Entity\GeoIp');
-		$entity->allows()->get('ip')->andReturns('1.1.1.1');
-		$entity->allows()->get('iso_code')->andReturns('AU');
-		$entity->allows()->get('name')->andReturns('Australia');
-		$entity->allows()->get('eu')->andReturns(true);
+		$entity->allows('get')->with('ip')->andReturns('1.1.1.1');
+		$entity->allows('get')->with('iso_code')->andReturns('AU');
+		$entity->allows('get')->with('name')->andReturns('Australia');
+		$entity->allows('get')->with('eu')->andReturns(true);
 
 		$geo = IpGeo::newFromEntity($entity);
 

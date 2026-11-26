@@ -21,7 +21,12 @@ class DatabasePath extends AbstractOption
 		$path = self::get();
 		if (empty($path)) return null;
 
-		return File::canonicalizePath(sprintf("%s/%s", \XF::config('internalDataPath'), $path));
+		/** @var string $internalData */
+		$internalData = \XF::config('internalDataPath');
+
+		$canonical = File::canonicalizePath(sprintf("%s/%s", $internalData, $path));
+
+		return is_string($canonical) ? $canonical : null;
 	}
 
 	/**
