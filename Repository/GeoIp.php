@@ -6,6 +6,7 @@ use Hampel\Geoblock\Option\CacheExpiry;
 
 class GeoIp extends Repository
 {
+	/** @var array<string, IpGeo> */
 	protected $lookupCache = [];
 
 	/**
@@ -14,7 +15,7 @@ class GeoIp extends Repository
 	 *
 	 * Otherwise, returns null for a completely valid, routable IP address
 	 *
-	 * @param $ip
+	 * @param string|null $ip Null is an invalid address, like any other
 	 *
 	 * @return IpGeo|null
 	 */
@@ -34,7 +35,7 @@ class GeoIp extends Repository
 	}
 
 	/**
-	 * @param $ip
+	 * @param string $ip
 	 *
 	 * @return null|IpGeo
 	 */
@@ -49,7 +50,7 @@ class GeoIp extends Repository
 	}
 
 	/**
-	 * @param $ip
+	 * @param string $ip
 	 *
 	 * @return null|IpGeo
 	 */
@@ -62,6 +63,9 @@ class GeoIp extends Repository
 		return $entity ? IpGeo::newFromEntity($entity) : null;
 	}
 
+	/**
+	 * @return void
+	 */
 	public function updateDb(IpGeo $geo)
 	{
 		$entity = $this->geoIpFinder()->getGeoIp($geo->getIp());
@@ -78,11 +82,19 @@ class GeoIp extends Repository
 		$entity->save();
 	}
 
+	/**
+	 * @return void
+	 */
 	public function updateCache(IpGeo $geo)
 	{
 		$this->lookupCache[$geo->getIp()] = $geo;
 	}
 
+	/**
+	 * @param int|null $cutOff Unix time; rows looked up before it go. Null takes the option's expiry
+	 *
+	 * @return void
+	 */
 	public function pruneGeoCache($cutOff = null)
 	{
 		if ($cutOff === null)
@@ -93,6 +105,9 @@ class GeoIp extends Repository
 		$this->db()->delete('xf_geoblock_cache', 'lookup_date < ?', $cutOff);
 	}
 
+	/**
+	 * @return int
+	 */
 	public function getGeoCacheCutoff()
 	{
 		return \XF::$time - (CacheExpiry::get() * 86400);

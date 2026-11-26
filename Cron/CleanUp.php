@@ -2,6 +2,9 @@
 
 class CleanUp
 {
+	/**
+	 * @return void
+	 */
 	public static function runDailyCleanup()
 	{
 		$app = \XF::app();

@@ -2,11 +2,21 @@
 
 class IpGeo
 {
+	/** @var string */
 	protected $ip;
+	/** @var string */
 	protected $iso_code;
+	/** @var string */
 	protected $name;
+	/** @var bool|null */
 	protected $eu = false;
 
+	/**
+	 * @param string $ip
+	 * @param string $iso_code
+	 * @param string|\XF\Phrase $name
+	 * @param bool|null $eu Null where the record does not say
+	 */
 	public function __construct($ip, $iso_code, $name, $eu = false)
 	{
 		$this->ip = $ip;
@@ -76,7 +86,7 @@ class IpGeo
 	}
 
 	/**
-	 * @param array $geo
+	 * @param array<string, mixed> $geo
 	 *
 	 * @return IpGeo|null
 	 */
@@ -116,7 +126,7 @@ class IpGeo
 	}
 
 	/**
-	 * @return integer
+	 * @return bool|null
 	 */
 	public function getEu()
 	{
@@ -132,7 +142,7 @@ class IpGeo
 	}
 
 	/**
-	 * @return array
+	 * @return array{ip: string, iso_code: string, name: string, eu: bool|null}
 	 */
 	public function toArray()
 	{

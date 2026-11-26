@@ -24,21 +24,21 @@ class SubcontainerTest extends TestCase
 
 	// ------------------------------------------------
 
-	public function test_initialisation()
+	public function test_initialisation(): void
 	{
 		$this->mockMmdb();
 
 		$this->assertInstanceOf(Reader::class, $this->geoblock->maxmind());
 	}
 
-	public function test_not_configured()
+	public function test_not_configured(): void
 	{
 		$this->setRequiredOptions(); // no credentials
 
 		$this->assertFalse($this->geoblock->isConfigured());
 	}
 
-	public function test_configured_but_database_not_present()
+	public function test_configured_but_database_not_present(): void
 	{
 		// swap to a memory database which won't have anything in it
 		$this->swapFs('internal-data');
@@ -48,7 +48,7 @@ class SubcontainerTest extends TestCase
 		$this->assertFalse($this->geoblock->isConfigured());
 	}
 
-	public function test_configured_and_database_present()
+	public function test_configured_and_database_present(): void
 	{
 		$this->mockMmdb();
 
@@ -57,7 +57,7 @@ class SubcontainerTest extends TestCase
 		$this->assertTrue($this->geoblock->isConfigured());
 	}
 
-	public function test_configured_with_a_database_and_no_license_key()
+	public function test_configured_with_a_database_and_no_license_key(): void
 	{
 		// The license key is what DOWNLOADS the database; it is not what makes a lookup possible.
 		// A forum holding a database by any other means - an external cron running
@@ -72,7 +72,7 @@ class SubcontainerTest extends TestCase
 		$this->assertTrue($this->geoblock->isConfigured());
 	}
 
-	public function test_not_configured_with_a_license_key_and_no_database()
+	public function test_not_configured_with_a_license_key_and_no_database(): void
 	{
 		// The other direction, and it must not move: a key on its own buys nothing, because there
 		// is nothing to read.
@@ -83,7 +83,7 @@ class SubcontainerTest extends TestCase
 		$this->assertFalse($this->geoblock->isConfigured());
 	}
 
-	public function test_getIpGeo_returns_correct_values_with_testmode_enabled()
+	public function test_getIpGeo_returns_correct_values_with_testmode_enabled(): void
 	{
 		$this->setTestMode();
 
@@ -96,7 +96,7 @@ class SubcontainerTest extends TestCase
 		$this->assertEquals(false, $geo->isInEu());
 	}
 
-	public function test_getIpGeo_returns_private_or_reserved_ip()
+	public function test_getIpGeo_returns_private_or_reserved_ip(): void
 	{
 		$this->setTestMode(false);
 
@@ -118,7 +118,7 @@ class SubcontainerTest extends TestCase
 		$this->assertEquals('foo', $geo->getName());
 	}
 
-	public function test_getIpGeo_fetches_from_cache()
+	public function test_getIpGeo_fetches_from_cache(): void
 	{
 		$this->setTestMode(false);
 
@@ -140,7 +140,7 @@ class SubcontainerTest extends TestCase
 		$this->assertEquals('foo', $geo->getName());
 	}
 
-	public function test_getIpGeo_fetches_from_db_but_fails_unconfigured()
+	public function test_getIpGeo_fetches_from_db_but_fails_unconfigured(): void
 	{
 		$this->setTestMode(false);
 		$this->setRequiredOptions();
@@ -159,7 +159,7 @@ class SubcontainerTest extends TestCase
 		$this->assertNull($geo);
 	}
 
-	public function test_getIpGeo_fetches_from_db()
+	public function test_getIpGeo_fetches_from_db(): void
 	{
 		$this->setTestMode(false);
 
@@ -182,7 +182,7 @@ class SubcontainerTest extends TestCase
 		$this->assertEquals('foo', $geo->getName());
 	}
 
-	public function test_getIpGeo_returns_null_when_not_configured()
+	public function test_getIpGeo_returns_null_when_not_configured(): void
 	{
 		$this->setTestMode(false);
 		$this->setRequiredOptions();
@@ -201,7 +201,7 @@ class SubcontainerTest extends TestCase
 		$this->assertNull($geo);
 	}
 
-	public function test_getIpGeo_fetches_from_api_using_country()
+	public function test_getIpGeo_fetches_from_api_using_country(): void
 	{
 		$this->setTestMode(false);
 		$this->setRequiredOptions('key_foo', 'path_foo');
@@ -230,7 +230,7 @@ class SubcontainerTest extends TestCase
 		$this->assertFalse($geo->isInEu());
 	}
 
-	public function test_getIpGeo_logs_error_from_api_call()
+	public function test_getIpGeo_logs_error_from_api_call(): void
 	{
 		$this->fakesErrors();
 
@@ -254,7 +254,7 @@ class SubcontainerTest extends TestCase
 
 	// ------------------------------------------------ which download endpoint
 
-	public function test_the_legacy_endpoint_is_used_when_no_account_id_is_set()
+	public function test_the_legacy_endpoint_is_used_when_no_account_id_is_set(): void
 	{
 		$this->setRequiredOptions('key_foo', 'path_foo');
 		$this->setOption('geoblockAccountId', '');
@@ -262,7 +262,7 @@ class SubcontainerTest extends TestCase
 		$this->assertFalse($this->geoblock->usesAuthenticatedDownload());
 	}
 
-	public function test_an_account_id_selects_the_authenticated_endpoint()
+	public function test_an_account_id_selects_the_authenticated_endpoint(): void
 	{
 		$this->setRequiredOptions('key_foo', 'path_foo');
 		$this->setOption('geoblockAccountId', '123456');
@@ -270,7 +270,7 @@ class SubcontainerTest extends TestCase
 		$this->assertTrue($this->geoblock->usesAuthenticatedDownload());
 	}
 
-	public function test_a_whitespace_account_id_is_not_an_account_id()
+	public function test_a_whitespace_account_id_is_not_an_account_id(): void
 	{
 		// The one option whose value is pasted out of another website, so the one where a stray
 		// space would otherwise read as set and authenticate as nothing.
@@ -285,7 +285,7 @@ class SubcontainerTest extends TestCase
 	 * string, so a subcontainer that stopped passing it would quietly download by the legacy URL
 	 * on every forum that had configured its way off it.
 	 */
-	public function test_updateDatabase_hands_both_credentials_to_the_extractor()
+	public function test_updateDatabase_hands_both_credentials_to_the_extractor(): void
 	{
 		$this->setRequiredOptions('key_foo', 'path_foo');
 		$this->setOption('geoblockAccountId', '123456');
@@ -306,18 +306,18 @@ class SubcontainerTest extends TestCase
 
 	// ------------------------------------------------
 
-	protected function setTestMode($enabled = true)
+	protected function setTestMode(bool $enabled = true): void
 	{
 		$this->setOption('geoblockTestMode', $enabled);
 	}
 
-	protected function setRequiredOptions($licenseKey = '', $path = '')
+	protected function setRequiredOptions(string $licenseKey = '', string $path = ''): void
 	{
 		$this->setOption('geoblockLicenseKey', $licenseKey);
 		$this->setOption('geoblockDatabasePath', $path);
 	}
 
-	protected function mockMmdb()
+	protected function mockMmdb(): void
 	{
 		$mockPath = __DIR__ . '/../mock';
 

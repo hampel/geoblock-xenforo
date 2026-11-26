@@ -6,6 +6,9 @@ use Hampel\Geoblock\SubContainer\Maxmind;
 
 class Registration extends XFCP_Registration
 {
+	/**
+	 * @return void
+	 */
 	public function checkForSpam()
 	{
 		parent::checkForSpam();
@@ -16,6 +19,9 @@ class Registration extends XFCP_Registration
         }
 	}
 
+	/**
+	 * @return void
+	 */
 	public function geoblockCheckEu()
 	{
         $user = $this->user;

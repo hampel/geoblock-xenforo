@@ -13,7 +13,7 @@ class ExampleTest extends TestCase
 	 * real feature test is present but not collected. Check the count from
 	 * `vendor/bin/phpunit --testsuite Feature` after adding the first real one.
 	 */
-	public function testBasicTest()
+	public function testBasicTest(): void
 	{
 		$this->expectNotToPerformAssertions();
 	}

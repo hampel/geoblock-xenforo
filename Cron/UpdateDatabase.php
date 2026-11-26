@@ -4,6 +4,9 @@ use Hampel\Geoblock\Option\AutoUpdate;
 
 class UpdateDatabase
 {
+	/**
+	 * @return void
+	 */
 	public static function runWeeklyDownload()
 	{
 		// An administrator who has turned automatic updates off has taken the job elsewhere, so

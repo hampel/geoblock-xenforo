@@ -8,8 +8,12 @@ use Hampel\Geoblock\Option\ModerateOthers;
 
 class IsoDeciderTest extends AbstractTest
 {
+	/** @var array<string, mixed> */
 	protected $defaultData = ['isocode' => ''];
 
+	/**
+	 * @return bool
+	 */
 	public function run()
 	{
 		$isocode = strtoupper($this->data['isocode']);
@@ -27,6 +31,12 @@ class IsoDeciderTest extends AbstractTest
 		return true;
 	}
 
+	/**
+	 * @param string $iso_code
+	 * @param bool $ineu
+	 *
+	 * @return string The suffix of a geoblock_decision_* phrase
+	 */
 	protected function decider($iso_code, $ineu = false)
 	{
 		if (Approved::inList($iso_code))

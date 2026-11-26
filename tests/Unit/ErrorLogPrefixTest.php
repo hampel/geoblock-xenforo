@@ -17,7 +17,7 @@ class ErrorLogPrefixTest extends TestCase
 	/** Where the prefix comes from errorLogPrefix() instead of being written inline. */
 	private const USES_THE_TRAIT = ['Cli/RendersReport.php'];
 
-	public function test_every_error_log_call_carries_the_add_on_prefix()
+	public function test_every_error_log_call_carries_the_add_on_prefix(): void
 	{
 		$unprefixed = [];
 
@@ -46,7 +46,7 @@ class ErrorLogPrefixTest extends TestCase
 			'every XF::logError() and logException() must begin with "' . self::PREFIX . '"');
 	}
 
-	public function test_the_trait_builds_the_prefix_from_errorLogPrefix()
+	public function test_the_trait_builds_the_prefix_from_errorLogPrefix(): void
 	{
 		// The commands get theirs from the trait, which is abstract on that method so a command
 		// without one does not load. This asserts the mechanism is still the mechanism.
@@ -56,7 +56,7 @@ class ErrorLogPrefixTest extends TestCase
 		$this->assertStringContainsString('{$this->errorLogPrefix()}', $trait);
 	}
 
-	public function test_every_command_returns_the_add_on_prefix()
+	public function test_every_command_returns_the_add_on_prefix(): void
 	{
 		$wrong = [];
 

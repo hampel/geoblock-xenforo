@@ -12,6 +12,8 @@ class DatabaseExtractor
 	/**
 	 * MaxMind's current download endpoint. The edition is a path segment rather than a query
 	 * parameter here, and the credentials go in an Authorization header rather than in the URL.
+	 *
+	 * @var string
 	 */
 	protected $downloadPrefix = "https://download.maxmind.com/geoip/databases";
 
@@ -20,11 +22,15 @@ class DatabaseExtractor
 	 * uses. MaxMind continues to serve it - measured 2026-10-20, where an unauthenticated request
 	 * answers 401 "Invalid license key" rather than 404 - so it is a fallback and not a broken
 	 * path. It carries the license key as a query parameter, which is the reason to move off it.
+	 *
+	 * @var string
 	 */
 	protected $legacyPrefix = "https://download.maxmind.com/app/geoip_download";
 
+	/** @var string */
 	protected $edition = "GeoLite2-Country";
 
+	/** @var string */
 	protected $suffix = "tar.gz";
 
 	public function __construct(App $app)
@@ -32,21 +38,41 @@ class DatabaseExtractor
 		$this->app = $app;
 	}
 
+	/**
+	 * @param string $prefix
+	 *
+	 * @return void
+	 */
 	public function setDownloadPrefix($prefix)
 	{
 		$this->downloadPrefix = $prefix;
 	}
 
+	/**
+	 * @param string $prefix
+	 *
+	 * @return void
+	 */
 	public function setLegacyPrefix($prefix)
 	{
 		$this->legacyPrefix = $prefix;
 	}
 
+	/**
+	 * @param string $edition
+	 *
+	 * @return void
+	 */
 	public function setEdition($edition)
 	{
 		$this->edition = $edition;
 	}
 
+	/**
+	 * @param string $suffix
+	 *
+	 * @return void
+	 */
 	public function setSuffix($suffix)
 	{
 		$this->suffix = $suffix;
@@ -109,6 +135,12 @@ class DatabaseExtractor
 	 *
 	 * What that costs is getUntrusted()'s SSRF protection, which is acceptable only because the
 	 * host is a constant in this file and never anything a user supplies.
+	 *
+	 * @param string $licenseKey
+	 * @param string $accountId
+	 * @param string $dest The temp file the archive is streamed to
+	 *
+	 * @return bool
 	 */
 	protected function downloadDatabase($licenseKey, $accountId, $dest)
 	{
@@ -213,16 +245,30 @@ class DatabaseExtractor
 		return preg_replace('/(license_key=)[^&\s]*/i', '$1***', (string) $message);
 	}
 
+	/**
+	 * @return string
+	 */
 	protected function buildAuthenticatedUrl()
 	{
 		return sprintf("%s/%s/download?suffix=%s", $this->downloadPrefix, $this->edition, $this->suffix);
 	}
 
+	/**
+	 * @param string $licenseKey
+	 *
+	 * @return string
+	 */
 	protected function buildLegacyUrl($licenseKey)
 	{
 		return sprintf("%s?edition_id=%s&license_key=%s&suffix=%s", $this->legacyPrefix, $this->edition, $licenseKey, $this->suffix);
 	}
 
+	/**
+	 * @param string $source The downloaded archive
+	 * @param string $dest The directory to extract into
+	 *
+	 * @return bool
+	 */
 	protected function extractDatabase($source, $dest)
 	{
 		stream_wrapper_restore('phar');
@@ -252,6 +298,12 @@ class DatabaseExtractor
 		return true;
 	}
 
+	/**
+	 * @param string $source An abstracted directory holding the extracted archive
+	 * @param string $dest The abstracted path the .mmdb is moved to
+	 *
+	 * @return bool
+	 */
 	protected function moveDatabase($source, $dest)
 	{
 		$fs = $this->app->fs();
@@ -274,6 +326,11 @@ class DatabaseExtractor
 		return false;
 	}
 
+	/**
+	 * @param string $dir
+	 *
+	 * @return bool
+	 */
 	protected function cleanupDatabase($dir)
 	{
 		return $this->app->fs()->deleteDir($dir);
@@ -283,6 +340,8 @@ class DatabaseExtractor
 	 * The name must stay unique per call. PHP caches Phar objects by path for the life of the
 	 * process, so reusing one filename means a second update re-extracts the *first* archive
 	 * whatever was actually downloaded - silently, and reporting success.
+	 *
+	 * @return string
 	 */
 	protected function getTempFile()
 	{
@@ -291,6 +350,11 @@ class DatabaseExtractor
 		return File::getNamedTempFile($filename);
 	}
 
+	/**
+	 * @param string|null $file
+	 *
+	 * @return void
+	 */
 	protected function cleanupDownload($file)
 	{
 		if ($file && file_exists($file))
@@ -299,21 +363,36 @@ class DatabaseExtractor
 		}
 	}
 
+	/**
+	 * @return string
+	 */
 	protected function getTempDest()
 	{
 		return sprintf("%s/maxmind", File::getTempDir());
 	}
 
+	/**
+	 * @return string
+	 */
 	protected function getAbstractedTempPath()
 	{
 		return sprintf($this->app->config('tempDataPath'), 'internal-data://');
 	}
 
+	/**
+	 * @return string
+	 */
 	protected function getAbstractedTempDest()
 	{
 		return sprintf("%s/maxmind", $this->getAbstractedTempPath());
 	}
 
+	/**
+	 * @param \PharData $archive
+	 * @param string $path
+	 *
+	 * @return string|null The .mmdb's path inside the archive, or null when it holds none
+	 */
 	protected function recurseArchive($archive, $path = '')
 	{
 		foreach ($archive as $contents)
@@ -330,5 +409,7 @@ class DatabaseExtractor
 				return $this->recurseArchive(new \PharData($contents), $contents->getBasename());
 			}
 		}
+
+		return null;
 	}
 }

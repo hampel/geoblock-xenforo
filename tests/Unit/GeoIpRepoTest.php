@@ -19,12 +19,12 @@ class GeoIpRepoTest extends TestCase
 		$this->repo = $this->app()->repository('Hampel\Geoblock:GeoIp');
 	}
 
-	public function test_checkPrivateOrReserved_with_valid_ip_returns_null()
+	public function test_checkPrivateOrReserved_with_valid_ip_returns_null(): void
 	{
 		$this->assertNull($this->repo->checkPrivateOrReserved('1.1.1.1'));
 	}
 
-	public function test_checkPrivateOrReserved_with_null_ip_returns_default_invalid()
+	public function test_checkPrivateOrReserved_with_null_ip_returns_default_invalid(): void
 	{
 		$this->expectPhrase('geoblock_invalid_address');
 
@@ -35,7 +35,7 @@ class GeoIpRepoTest extends TestCase
 		$this->assertEquals('geoblock_invalid_address', $geo->getName());
 	}
 
-	public function test_checkPrivateOrReserved_with_empty_ip_returns_default_invalid()
+	public function test_checkPrivateOrReserved_with_empty_ip_returns_default_invalid(): void
 	{
 		$this->expectPhrase('geoblock_invalid_address');
 
@@ -46,7 +46,7 @@ class GeoIpRepoTest extends TestCase
 		$this->assertEquals('geoblock_invalid_address', $geo->getName());
 	}
 
-	public function test_checkPrivateOrReserved_with_invalid_ip_returns_default_invalid()
+	public function test_checkPrivateOrReserved_with_invalid_ip_returns_default_invalid(): void
 	{
 		$this->expectPhrase('geoblock_invalid_address');
 
@@ -57,7 +57,7 @@ class GeoIpRepoTest extends TestCase
 		$this->assertEquals('geoblock_invalid_address', $check->getName());
 	}
 
-	public function test_checkPrivateOrReserved_with_private_ip_returns_default_private()
+	public function test_checkPrivateOrReserved_with_private_ip_returns_default_private(): void
 	{
 		$ip = '10.0.0.1';
 		$this->expectPhrase('geoblock_private_or_reserved');
@@ -69,7 +69,7 @@ class GeoIpRepoTest extends TestCase
 		$this->assertEquals('geoblock_private_or_reserved', $check->getName());
 	}
 
-	public function test_checkPrivateOrReserved_with_reserved_ip_returns_default_private()
+	public function test_checkPrivateOrReserved_with_reserved_ip_returns_default_private(): void
 	{
 		$ip = '127.0.0.1';
 		$this->expectPhrase('geoblock_private_or_reserved');
@@ -81,12 +81,12 @@ class GeoIpRepoTest extends TestCase
 		$this->assertEquals('geoblock_private_or_reserved', $check->getName());
 	}
 
-	public function test_getFromCache_returns_null_when_not_cached()
+	public function test_getFromCache_returns_null_when_not_cached(): void
 	{
 		$this->assertNull($this->repo->getFromCache('10.0.0.1'));
 	}
 
-	public function test_getFromCache_returns_IpGeo_when_cached()
+	public function test_getFromCache_returns_IpGeo_when_cached(): void
 	{
 		$ip = '10.0.0.1';
 
@@ -97,12 +97,12 @@ class GeoIpRepoTest extends TestCase
 		$this->assertEquals($ipgeo, $cached);
 	}
 
-	public function test_getFromDb_returns_null_for_empty_ip()
+	public function test_getFromDb_returns_null_for_empty_ip(): void
 	{
 		$this->assertNull($this->repo->getFromDb(''));
 	}
 
-	public function test_getFromDb_returns_ipgeo()
+	public function test_getFromDb_returns_ipgeo(): void
 	{
 		$ip = '10.0.0.1';
 
@@ -127,7 +127,7 @@ class GeoIpRepoTest extends TestCase
 	/**
 	 * Note that we cannot currently test code that saves entities
 	 */
-	public function test_updateDb_finds_ip()
+	public function test_updateDb_finds_ip(): void
 	{
 		$ip = '10.0.0.1';
 		$ipgeo = new IpGeo($ip, 'XX', 'foo');
@@ -152,7 +152,7 @@ class GeoIpRepoTest extends TestCase
 		$this->assertEquals(\XF::$time, $entity->lookup_date);
 	}
 
-	public function test_updateDb_does_not_find_ip()
+	public function test_updateDb_does_not_find_ip(): void
 	{
 		$ip = '10.0.0.1';
 		$ipgeo = new IpGeo($ip, 'XX', 'foo');
@@ -177,7 +177,7 @@ class GeoIpRepoTest extends TestCase
 		$this->assertEquals(\XF::$time, $entity->lookup_date);
 	}
 
-	public function test_pruneGeoCache_without_cutoff()
+	public function test_pruneGeoCache_without_cutoff(): void
 	{
 		$this->setOption('geoblockCacheExpiry', 1);
 

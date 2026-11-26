@@ -23,7 +23,7 @@ use XF\FsMounts;
  */
 class CommandsTest extends TestCase
 {
-	public function test_every_command_loads_and_is_named()
+	public function test_every_command_loads_and_is_named(): void
 	{
 		// XenForo instantiates every add-on's command classes just to build `cmd.php list`, so one
 		// that cannot load takes the whole CLI down on that forum - not only this add-on's commands.
@@ -42,7 +42,7 @@ class CommandsTest extends TestCase
 		}
 	}
 
-	public function test_config_reports_settings_and_never_the_license_key()
+	public function test_config_reports_settings_and_never_the_license_key(): void
 	{
 		$this->setOptions([
 			'geoblockLicenseKey' => 'super-secret-key-value',
@@ -60,7 +60,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('CN RU', $output);
 	}
 
-	public function test_validate_fails_without_a_database()
+	public function test_validate_fails_without_a_database(): void
 	{
 		$this->setRequiredOptions('key_foo', 'path_foo');
 
@@ -70,7 +70,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('[fail]', $tester->getDisplay());
 	}
 
-	public function test_validate_fails_when_updates_are_automatic_and_no_key_is_set()
+	public function test_validate_fails_when_updates_are_automatic_and_no_key_is_set(): void
 	{
 		$this->mockMmdb();
 		$this->setOptions(['geoblockAutoUpdate' => true, 'geoblockLicenseKey' => '']);
@@ -81,7 +81,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('license key', $tester->getDisplay());
 	}
 
-	public function test_validate_skips_the_license_key_when_updates_are_external()
+	public function test_validate_skips_the_license_key_when_updates_are_external(): void
 	{
 		// The point of the option: no key is needed, so its absence must not be a failure. The
 		// database ageing is still reported, which is what keeps this safe to offer.
@@ -98,7 +98,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('managed externally', $tester->getDisplay());
 	}
 
-	public function test_validate_warns_when_the_database_is_stale()
+	public function test_validate_warns_when_the_database_is_stale(): void
 	{
 		$this->mockMmdb();
 		$this->setOptions(['geoblockDenied' => 'CN', 'geoblockLicenseKey' => 'key_foo']);
@@ -110,7 +110,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('stale data', $tester->getDisplay());
 	}
 
-	public function test_strict_turns_that_warning_into_exit_2()
+	public function test_strict_turns_that_warning_into_exit_2(): void
 	{
 		$this->mockMmdb();
 		$this->setOptions(['geoblockDenied' => 'CN', 'geoblockLicenseKey' => 'key_foo']);
@@ -126,7 +126,7 @@ class CommandsTest extends TestCase
 	 * add-on; without the option declared, CommandTester and a real monitor both fail on an
 	 * unknown option instead of running the checks.
 	 */
-	public function test_validate_accepts_unattended_and_behaves_identically()
+	public function test_validate_accepts_unattended_and_behaves_identically(): void
 	{
 		$this->mockMmdb();
 		$this->setOptions(['geoblockDenied' => 'CN', 'geoblockLicenseKey' => 'key_foo']);
@@ -140,7 +140,7 @@ class CommandsTest extends TestCase
 			'the flag has nothing to skip here, so it must not change a single row');
 	}
 
-	public function test_the_monitor_command_line_runs_both_flags_together()
+	public function test_the_monitor_command_line_runs_both_flags_together(): void
 	{
 		$this->mockMmdb();
 		$this->setOptions(['geoblockDenied' => 'CN', 'geoblockLicenseKey' => 'key_foo']);
@@ -151,7 +151,7 @@ class CommandsTest extends TestCase
 		$this->assertSame(2, $tester->getStatusCode());
 	}
 
-	public function test_validate_passes_with_a_fresh_database_and_blocking_configured()
+	public function test_validate_passes_with_a_fresh_database_and_blocking_configured(): void
 	{
 		$this->mockMmdb();
 		$this->setOptions([
@@ -170,7 +170,7 @@ class CommandsTest extends TestCase
 		$this->assertSame(0, $tester->getStatusCode());
 	}
 
-	public function test_validate_warns_when_nothing_would_be_blocked()
+	public function test_validate_warns_when_nothing_would_be_blocked(): void
 	{
 		$this->mockMmdb();
 		$this->setOptions([
@@ -189,7 +189,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('no registration is affected', $tester->getDisplay());
 	}
 
-	public function test_validate_warns_in_test_mode()
+	public function test_validate_warns_in_test_mode(): void
 	{
 		$this->mockMmdb();
 		$this->setOptions([
@@ -212,7 +212,7 @@ class CommandsTest extends TestCase
 	 * warning - and upgrading to 1.7.0 turns a clean --strict run into exit 2 on every forum that
 	 * has not set one, which is intended and is the only way a monitor hears about it at all.
 	 */
-	public function test_validate_warns_while_the_forum_is_on_the_legacy_download_endpoint()
+	public function test_validate_warns_while_the_forum_is_on_the_legacy_download_endpoint(): void
 	{
 		$this->mockMmdb();
 		$this->setOptions([
@@ -231,7 +231,7 @@ class CommandsTest extends TestCase
 		$this->assertSame(2, $this->runCommand(new Validate(), ['--strict' => true])->getStatusCode());
 	}
 
-	public function test_validate_reports_the_current_endpoint_once_an_account_id_is_set()
+	public function test_validate_reports_the_current_endpoint_once_an_account_id_is_set(): void
 	{
 		$this->mockMmdb();
 		$this->setOptions([
@@ -250,7 +250,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('authenticated with the account id', $output);
 	}
 
-	public function test_validate_says_nothing_about_the_endpoint_when_nothing_is_downloaded()
+	public function test_validate_says_nothing_about_the_endpoint_when_nothing_is_downloaded(): void
 	{
 		// No key and updates managed externally by something that is not this add-on: no download
 		// happens here at all, so there is no endpoint to report and a row would only puzzle.
@@ -269,7 +269,7 @@ class CommandsTest extends TestCase
 		$this->assertStringNotContainsString('endpoint', $tester->getDisplay());
 	}
 
-	public function test_validate_reports_the_endpoint_when_an_external_cron_runs_the_command()
+	public function test_validate_reports_the_endpoint_when_an_external_cron_runs_the_command(): void
 	{
 		// A key set with automatic updates off means geoblock:update-database is the external
 		// mechanism, and it takes the same two endpoints as the weekly task would.
@@ -287,7 +287,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('authenticated with the account id', $tester->getDisplay());
 	}
 
-	public function test_config_reports_the_endpoint_and_never_the_account_id()
+	public function test_config_reports_the_endpoint_and_never_the_account_id(): void
 	{
 		$this->setOptions([
 			'geoblockLicenseKey' => 'super-secret-key-value',
@@ -301,7 +301,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('current, authenticated', $output);
 	}
 
-	public function test_a_check_that_throws_does_not_end_the_run()
+	public function test_a_check_that_throws_does_not_end_the_run(): void
 	{
 		// No check may end the run: a validation that stops at its first exception hides the rest,
 		// on the one occasion the whole list was wanted. Pointing the reader at a file that is not
@@ -332,7 +332,10 @@ class CommandsTest extends TestCase
 	 * at class load and takes the whole suite with it. Symfony's Command::run() is public and
 	 * collides the same way, which is why the convention is to avoid the name entirely.
 	 */
-	private function runCommand($command, array $input = []): CommandTester
+	/**
+	 * @param array<string, mixed> $input
+	 */
+	private function runCommand(\Symfony\Component\Console\Command\Command $command, array $input = []): CommandTester
 	{
 		$tester = new CommandTester($command);
 		$tester->execute($input);
@@ -340,7 +343,7 @@ class CommandsTest extends TestCase
 		return $tester;
 	}
 
-	private function setRequiredOptions($licenseKey = '', $path = '')
+	private function setRequiredOptions(string $licenseKey = '', string $path = ''): void
 	{
 		$this->setOptions([
 			'geoblockLicenseKey' => $licenseKey,
@@ -348,7 +351,7 @@ class CommandsTest extends TestCase
 		]);
 	}
 
-	private function mockMmdb()
+	private function mockMmdb(): void
 	{
 		$mockPath = __DIR__ . '/../mock';
 		$geoblock = $this->app->get('geoblock');

@@ -42,7 +42,7 @@ class DatabaseExtractorTest extends TestCase
 	protected $extractor;
 
 	/** namespaced so tearDown can remove it without touching anything else */
-	protected $dest = 'internal-data://geoblock-test/country.mmdb';
+	protected string $dest = 'internal-data://geoblock-test/country.mmdb';
 
 	protected function setUp() : void
 	{
@@ -77,7 +77,7 @@ class DatabaseExtractorTest extends TestCase
 
 	// ------------------------------------------------ the request
 
-	public function test_download_url_carries_the_edition_licence_key_and_suffix()
+	public function test_download_url_carries_the_edition_licence_key_and_suffix(): void
 	{
 		$this->fakesHttp([new Response(200, [], $this->archive())], true);
 
@@ -93,7 +93,7 @@ class DatabaseExtractorTest extends TestCase
 		});
 	}
 
-	public function test_makes_exactly_one_request()
+	public function test_makes_exactly_one_request(): void
 	{
 		$this->fakesHttp([new Response(200, [], $this->archive())], true);
 
@@ -102,7 +102,7 @@ class DatabaseExtractorTest extends TestCase
 		$this->assertHttpRequestSentTimes(1);
 	}
 
-	public function test_edition_and_suffix_setters_change_what_is_requested()
+	public function test_edition_and_suffix_setters_change_what_is_requested(): void
 	{
 		$this->fakesHttp([new Response(200, [], $this->archive())], true);
 
@@ -117,7 +117,7 @@ class DatabaseExtractorTest extends TestCase
 
 	// ------------------------------------------------ the happy path
 
-	public function test_extracts_the_mmdb_and_moves_it_to_the_destination()
+	public function test_extracts_the_mmdb_and_moves_it_to_the_destination(): void
 	{
 		$this->fakesHttp([new Response(200, [], $this->archive())], true);
 
@@ -125,7 +125,7 @@ class DatabaseExtractorTest extends TestCase
 		$this->assertTrue($this->app()->fs()->has($this->dest));
 	}
 
-	public function test_what_lands_is_the_database_not_the_archive()
+	public function test_what_lands_is_the_database_not_the_archive(): void
 	{
 		$this->fakesHttp([new Response(200, [], $this->archive())], true);
 		$this->extractor->updateDatabase('key_foo', $this->dest);
@@ -136,7 +136,7 @@ class DatabaseExtractorTest extends TestCase
 		$this->assertStringContainsString('MaxMind.com', $written, 'expected mmdb metadata marker');
 	}
 
-	public function test_the_extracted_database_is_readable_by_the_maxmind_reader()
+	public function test_the_extracted_database_is_readable_by_the_maxmind_reader(): void
 	{
 		$this->fakesHttp([new Response(200, [], $this->archive())], true);
 		$this->extractor->updateDatabase('key_foo', $this->dest);
@@ -152,7 +152,7 @@ class DatabaseExtractorTest extends TestCase
 		@unlink($local);
 	}
 
-	public function test_replaces_an_existing_database()
+	public function test_replaces_an_existing_database(): void
 	{
 		$this->app()->fs()->put($this->dest, 'stale contents');
 
@@ -162,7 +162,7 @@ class DatabaseExtractorTest extends TestCase
 		$this->assertNotEquals('stale contents', $this->app()->fs()->read($this->dest));
 	}
 
-	public function test_cleans_up_the_temporary_extraction_directory()
+	public function test_cleans_up_the_temporary_extraction_directory(): void
 	{
 		$this->fakesHttp([new Response(200, [], $this->archive())], true);
 
@@ -175,7 +175,7 @@ class DatabaseExtractorTest extends TestCase
 
 	// ------------------------------------------------ the authenticated endpoint
 
-	public function test_an_account_id_sends_basic_auth_to_the_current_endpoint()
+	public function test_an_account_id_sends_basic_auth_to_the_current_endpoint(): void
 	{
 		$this->fakesHttp([new Response(200, [], $this->archive())]);
 
@@ -193,7 +193,7 @@ class DatabaseExtractorTest extends TestCase
 	 * The point of the whole migration: the key stops being in a URL, so it stops reaching
 	 * MaxMind's access logs, our own transport error messages and anything in between.
 	 */
-	public function test_the_authenticated_url_never_carries_the_license_key()
+	public function test_the_authenticated_url_never_carries_the_license_key(): void
 	{
 		$key = 'key_that_must_not_be_in_a_url';
 
@@ -217,7 +217,7 @@ class DatabaseExtractorTest extends TestCase
 	 * rests on it: it fails if the download is ever moved back to getUntrusted(), which follows
 	 * redirects itself and re-requests with the options - credentials included - unchanged.
 	 */
-	public function test_credentials_do_not_follow_the_redirect_to_another_host()
+	public function test_credentials_do_not_follow_the_redirect_to_another_host(): void
 	{
 		$this->fakesHttp([
 			new Response(302, ['Location' => 'http://files.example.net/presigned/GeoLite2-Country.tar.gz'], ''),
@@ -235,7 +235,7 @@ class DatabaseExtractorTest extends TestCase
 			'the credentials were sent on to the presigned URL');
 	}
 
-	public function test_the_extracted_database_still_lands_on_the_authenticated_path()
+	public function test_the_extracted_database_still_lands_on_the_authenticated_path(): void
 	{
 		$this->fakesHttp([new Response(200, [], $this->archive())]);
 
@@ -245,7 +245,7 @@ class DatabaseExtractorTest extends TestCase
 
 	// ------------------------------------------------ failure paths
 
-	public function test_returns_false_when_the_response_is_not_an_archive()
+	public function test_returns_false_when_the_response_is_not_an_archive(): void
 	{
 		$this->fakesErrors();
 		$this->fakesHttp([new Response(200, [], 'this is not a tar.gz')], true);
@@ -254,7 +254,7 @@ class DatabaseExtractorTest extends TestCase
 		$this->assertExceptionLogged(\UnexpectedValueException::class);
 	}
 
-	public function test_returns_false_when_the_archive_holds_no_mmdb()
+	public function test_returns_false_when_the_archive_holds_no_mmdb(): void
 	{
 		$this->fakesErrors();
 		$this->fakesHttp([new Response(200, [], $this->archiveWithoutDatabase())], true);
@@ -263,7 +263,7 @@ class DatabaseExtractorTest extends TestCase
 		$this->assertFalse($this->app()->fs()->has($this->dest));
 	}
 
-	public function test_does_not_write_the_destination_when_the_download_fails()
+	public function test_does_not_write_the_destination_when_the_download_fails(): void
 	{
 		$this->fakesErrors();
 		$this->fakesHttp([new Response(500, [], '')], true);
@@ -283,7 +283,7 @@ class DatabaseExtractorTest extends TestCase
 	 * Asserted on the logged message rather than on the return value, because the download failing
 	 * is correct behaviour here and the defect was only ever in what got written down.
 	 */
-	public function test_the_license_key_is_never_written_to_the_error_log()
+	public function test_the_license_key_is_never_written_to_the_error_log(): void
 	{
 		$key = 'key_that_must_not_be_logged';
 
@@ -308,7 +308,7 @@ class DatabaseExtractorTest extends TestCase
 			'the rest of the URL is still worth logging, so the parameter should be redacted rather than dropped');
 	}
 
-	public function test_leaves_an_existing_database_alone_when_the_download_fails()
+	public function test_leaves_an_existing_database_alone_when_the_download_fails(): void
 	{
 		$this->app()->fs()->put($this->dest, 'good database');
 
@@ -330,7 +330,7 @@ class DatabaseExtractorTest extends TestCase
 	 * The reason is the whole of what an administrator needs, and a forum adding an account id now
 	 * has two credentials to get wrong, so the status is read and the body quoted.
 	 */
-	public function test_an_http_error_status_is_a_download_failure_and_says_why()
+	public function test_an_http_error_status_is_a_download_failure_and_says_why(): void
 	{
 		$this->fakesErrors();
 		$this->fakesHttp([new Response(401, [], 'Invalid license key')], true);
@@ -349,7 +349,7 @@ class DatabaseExtractorTest extends TestCase
 	 * quoted body is guarded. A gzip stream begins \x1f\x8b, which is also what a 200 would carry,
 	 * so this is the shape most likely to arrive.
 	 */
-	public function test_a_binary_error_body_is_not_quoted_into_the_error_log()
+	public function test_a_binary_error_body_is_not_quoted_into_the_error_log(): void
 	{
 		$this->fakesErrors();
 		$this->fakesHttp([new Response(503, [], "\x1f\x8b\x08\x00 service unavailable")], true);
@@ -365,7 +365,7 @@ class DatabaseExtractorTest extends TestCase
 	// ------------------------------------------------ fixtures
 
 	/** every logged error message, flattened, because what was written down is the assertion */
-	protected function loggedMessages()
+	protected function loggedMessages(): string
 	{
 		$logged = '';
 
@@ -378,7 +378,7 @@ class DatabaseExtractorTest extends TestCase
 	}
 
 	/** every URL requested in this test, flattened, so an assertion covers all of them at once */
-	protected function requestedUrls()
+	protected function requestedUrls(): string
 	{
 		$urls = array_map(function ($request)
 		{
@@ -388,13 +388,13 @@ class DatabaseExtractorTest extends TestCase
 		return implode(' ', $urls);
 	}
 
-	protected function archive()
+	protected function archive(): string
 	{
 		return $this->getMockData('GeoLite2-Country.tar.gz');
 	}
 
 	/** a well-formed archive with no .mmdb inside it */
-	protected function archiveWithoutDatabase()
+	protected function archiveWithoutDatabase(): string
 	{
 		return $this->getMockData('GeoLite2-NoDatabase.tar.gz');
 	}

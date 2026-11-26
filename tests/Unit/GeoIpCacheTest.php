@@ -32,7 +32,7 @@ class GeoIpCacheTest extends TestCase
 
 	// ------------------------------------------------ the wrapper itself
 
-	public function test_a_the_transaction_wrapper_is_active()
+	public function test_a_the_transaction_wrapper_is_active(): void
 	{
 		$this->assertTrue($this->app()->db()->inTransaction());
 
@@ -44,7 +44,7 @@ class GeoIpCacheTest extends TestCase
 	}
 
 	/** proves the previous test's write was rolled back rather than committed */
-	public function test_b_the_previous_write_did_not_survive()
+	public function test_b_the_previous_write_did_not_survive(): void
 	{
 		$this->assertDatabaseMissing('xf_geoblock_cache', [
 			'ip' => Ip::convertIpStringToBinary('203.0.113.1'),
@@ -53,7 +53,7 @@ class GeoIpCacheTest extends TestCase
 
 	// ------------------------------------------------ round trip
 
-	public function test_updateDb_writes_a_row_that_reads_back_intact()
+	public function test_updateDb_writes_a_row_that_reads_back_intact(): void
 	{
 		$this->repo->updateDb(new IpGeo('198.51.100.7', 'nz', 'New Zealand', true));
 
@@ -66,7 +66,7 @@ class GeoIpCacheTest extends TestCase
 		$this->assertTrue($geo->isInEu());
 	}
 
-	public function test_updateDb_updates_an_existing_row_rather_than_adding_one()
+	public function test_updateDb_updates_an_existing_row_rather_than_adding_one(): void
 	{
 		$this->repo->updateDb(new IpGeo('198.51.100.8', 'AU', 'Australia'));
 		$this->repo->updateDb(new IpGeo('198.51.100.8', 'NZ', 'New Zealand'));
@@ -78,7 +78,7 @@ class GeoIpCacheTest extends TestCase
 		$this->assertEquals('NZ', $this->repo->getFromDb('198.51.100.8')->getIsoCode());
 	}
 
-	public function test_updateDb_stamps_the_lookup_date()
+	public function test_updateDb_stamps_the_lookup_date(): void
 	{
 		\XF::$time = 1700000000;
 
@@ -90,14 +90,14 @@ class GeoIpCacheTest extends TestCase
 		]);
 	}
 
-	public function test_getFromDb_returns_null_for_an_ip_that_was_never_cached()
+	public function test_getFromDb_returns_null_for_an_ip_that_was_never_cached(): void
 	{
 		$this->assertNull($this->repo->getFromDb('198.51.100.254'));
 	}
 
 	// ------------------------------------------------ entity builders
 
-	public function test_an_entity_built_directly_is_found_by_the_repository()
+	public function test_an_entity_built_directly_is_found_by_the_repository(): void
 	{
 		$this->createEntity('Hampel\Geoblock:GeoIp', [
 			'ip' => '192.0.2.44',
@@ -112,7 +112,7 @@ class GeoIpCacheTest extends TestCase
 		$this->assertEquals('GB', $geo->getIsoCode());
 	}
 
-	public function test_makeEntity_does_not_touch_the_database()
+	public function test_makeEntity_does_not_touch_the_database(): void
 	{
 		$entity = $this->makeEntity('Hampel\Geoblock:GeoIp', [
 			'ip' => '192.0.2.45',
@@ -130,7 +130,7 @@ class GeoIpCacheTest extends TestCase
 
 	// ------------------------------------------------ pruning
 
-	public function test_pruneGeoCache_removes_only_rows_older_than_the_cutoff()
+	public function test_pruneGeoCache_removes_only_rows_older_than_the_cutoff(): void
 	{
 		\XF::$time = 1700000000;
 		$day = 86400;
@@ -154,7 +154,7 @@ class GeoIpCacheTest extends TestCase
 		]);
 	}
 
-	public function test_pruneGeoCache_uses_the_configured_expiry_when_given_no_cutoff()
+	public function test_pruneGeoCache_uses_the_configured_expiry_when_given_no_cutoff(): void
 	{
 		\XF::$time = 1700000000;
 		$this->setOption('geoblockCacheExpiry', 7);
@@ -180,7 +180,7 @@ class GeoIpCacheTest extends TestCase
 		]);
 	}
 
-	public function test_the_daily_cleanup_cron_prunes_the_cache()
+	public function test_the_daily_cleanup_cron_prunes_the_cache(): void
 	{
 		\XF::$time = 1700000000;
 		$this->setOption('geoblockCacheExpiry', 30);

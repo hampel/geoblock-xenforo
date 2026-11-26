@@ -3,8 +3,12 @@
 
 class GeoblockTest extends AbstractTest
 {
+	/** @var array<string, mixed> */
 	protected $defaultData = ['ip' => ''];
 
+	/**
+	 * @return bool
+	 */
 	public function run()
 	{
 		if (!$this->api->isConfigured())

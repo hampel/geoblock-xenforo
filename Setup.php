@@ -24,6 +24,9 @@ class Setup extends AbstractSetup
 
     // ################################ LEGACY UPGRADE FROM XF 1.5 "GeoIP" ##################
 
+    /**
+     * @return void
+     */
     public function upgrade1000070Step1()
     {
         // check for legacy upgrade from XF1
@@ -40,6 +43,9 @@ class Setup extends AbstractSetup
 
     // ################################ UPGRADE TO 1.2.0 ##################
 
+    /**
+     * @return void
+     */
     public function upgrade1020070Step1()
     {
         // rename cache table so we have the addon id in the table name
@@ -48,6 +54,12 @@ class Setup extends AbstractSetup
 
     // ################################ Uninstall ##################
 
+    /**
+     * @param int $previousVersion
+     * @param array<mixed> $stateChanges
+     *
+     * @return void
+     */
     public function postUpgrade($previousVersion, array &$stateChanges)
     {
         if (\XF::$versionId >= 2030000) { // XF 2.3+

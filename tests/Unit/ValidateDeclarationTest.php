@@ -20,7 +20,7 @@ class ValidateDeclarationTest extends TestCase
 	/** Checks with nothing to say in some state return no rows, which the API reports as skipped. */
 	private const MAY_BE_EMPTY = ['endpoint', 'age', 'lookup'];
 
-	public function test_it_declares_checks_for_this_add_on_and_nothing_else()
+	public function test_it_declares_checks_for_this_add_on_and_nothing_else(): void
 	{
 		$validators = $this->validators();
 
@@ -28,7 +28,7 @@ class ValidateDeclarationTest extends TestCase
 		$this->assertSame(HealthCheck::class, $validators['Hampel/Geoblock']['class']);
 	}
 
-	public function test_every_check_is_declared_and_every_declaration_is_a_check()
+	public function test_every_check_is_declared_and_every_declaration_is_a_check(): void
 	{
 		$declared = $this->validators()['Hampel/Geoblock']['checks'];
 
@@ -39,7 +39,7 @@ class ValidateDeclarationTest extends TestCase
 	 * The command is the other caller, and a check it does not render is one the API reports and
 	 * nobody at a shell sees. Read from the source because the calls are callables, not names.
 	 */
-	public function test_the_validate_command_renders_every_check()
+	public function test_the_validate_command_renders_every_check(): void
 	{
 		$source = (string) file_get_contents(dirname(__DIR__, 2) . '/Cli/Command/Validate.php');
 
@@ -54,7 +54,7 @@ class ValidateDeclarationTest extends TestCase
 	 * it returns. The label is counted in bytes, as the endpoint counts it. Every check is marked
 	 * safe: none writes, sends or reaches MaxMind.
 	 */
-	public function test_every_declared_check_meets_the_admin_api_contract()
+	public function test_every_declared_check_meets_the_admin_api_contract(): void
 	{
 		foreach ($this->validators()['Hampel/Geoblock']['checks'] as $id => $check)
 		{
@@ -66,7 +66,7 @@ class ValidateDeclarationTest extends TestCase
 		}
 	}
 
-	public function test_every_check_returns_rows_with_a_database()
+	public function test_every_check_returns_rows_with_a_database(): void
 	{
 		$this->mockMmdb();
 		$this->setOptions([
@@ -82,7 +82,7 @@ class ValidateDeclarationTest extends TestCase
 	 * The other state: no database and no key, where the endpoint, the age and the lookup have
 	 * nothing to say and return no rows rather than inventing a skip the command would print.
 	 */
-	public function test_every_check_returns_rows_without_a_database()
+	public function test_every_check_returns_rows_without_a_database(): void
 	{
 		$this->setOptions([
 			'geoblockLicenseKey' => '',
@@ -122,6 +122,9 @@ class ValidateDeclarationTest extends TestCase
 		}
 	}
 
+	/**
+	 * @return array<string, array<string, mixed>>
+	 */
 	private function validators(): array
 	{
 		$validators = [];
@@ -146,7 +149,7 @@ class ValidateDeclarationTest extends TestCase
 		return $names;
 	}
 
-	private function mockMmdb()
+	private function mockMmdb(): void
 	{
 		$mockPath = __DIR__ . '/../mock';
 		$geoblock = $this->app->get('geoblock');

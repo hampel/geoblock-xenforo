@@ -10,11 +10,19 @@ use XF\Spam\Checker\UserCheckerInterface;
 
 class Geoblock extends AbstractProvider implements UserCheckerInterface
 {
+	/**
+	 * @return string
+	 */
 	protected function getType()
 	{
 		return 'Geoblock';
 	}
 
+	/**
+	 * @param array<string, mixed> $extraParams
+	 *
+	 * @return void
+	 */
 	public function check(\XF\Entity\User $user, array $extraParams = [])
 	{
 		$ip = $this->app()->request()->getIp(true);
@@ -62,6 +70,11 @@ class Geoblock extends AbstractProvider implements UserCheckerInterface
 		$this->logDecision('allowed');
 	}
 
+	/**
+	 * @param array<string, mixed> $extraParams
+	 *
+	 * @return void
+	 */
 	public function submit(\XF\Entity\User $user, array $extraParams = [])
 	{
 		return;

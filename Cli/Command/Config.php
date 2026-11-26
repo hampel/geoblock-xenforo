@@ -31,6 +31,9 @@ class Config extends Command
 {
 	use RendersReport;
 
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this
@@ -99,6 +102,8 @@ class Config extends Command
 	/**
 	 * The codes themselves, because which countries are listed is the question being asked, with a
 	 * count so a long list is still readable at a glance.
+	 *
+	 * @param string[] $codes
 	 */
 	private function countryList(array $codes): string
 	{

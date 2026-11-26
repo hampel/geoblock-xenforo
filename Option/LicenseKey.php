@@ -4,8 +4,11 @@ use XF\Option\AbstractOption;
 
 class LicenseKey extends AbstractOption
 {
+	/**
+	 * @return string
+	 */
 	public static function get()
 	{
-		return \XF::options()->geoblockLicenseKey;
+		return (string) \XF::options()->geoblockLicenseKey;
 	}
 }

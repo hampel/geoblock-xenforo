@@ -14,14 +14,18 @@ use XF\Mvc\Entity\Structure;
  */
 class GeoIp extends Entity
 {
+	/**
+	 * @param string $ip Dotted-quad in, packed binary out
+	 * @param-out string $ip
+	 *
+	 * @return bool
+	 */
 	protected function verifyIp(&$ip)
 	{
-		$ip = Ip::convertIpStringToBinary($ip);
-		if ($ip === false)
-		{
-			// this will fail later
-			$ip = '';
-		}
+		$binary = Ip::convertIpStringToBinary($ip);
+
+		// false on failure, though core declares bool|string; an empty value fails later
+		$ip = is_string($binary) ? $binary : '';
 
 		return true;
 	}
@@ -44,6 +48,9 @@ class GeoIp extends Entity
 		return $structure;
 	}
 
+	/**
+	 * @return string
+	 */
 	public function getIp()
 	{
 		$ip = Ip::convertIpBinaryToString($this->getValue('ip'));

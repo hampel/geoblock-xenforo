@@ -35,7 +35,7 @@ abstract class TestCase extends BaseTestCase
 	 *
 	 * @return false|string
 	 */
-	protected function getMockData($file)
+	protected function getMockData(string $file)
 	{
 		return file_get_contents(__DIR__ . '/mock/' . $file);
 	}

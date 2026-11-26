@@ -6,6 +6,9 @@ use Hampel\Geoblock\Test\AbstractTest;
 
 class Tools extends XFCP_Tools
 {
+	/**
+	 * @return \XF\Mvc\Reply\AbstractReply
+	 */
 	public function actionHampelGeoblockUpdateMaxmind()
 	{
 		$this->setSectionContext('hampelGeoblockUpdateMaxmind');
@@ -38,6 +41,9 @@ class Tools extends XFCP_Tools
 		return $this->view('Hampel\Geoblock:Tools\UpdateMaxmind', 'hampel_geoblock_tools_update_maxmind', $viewParams);
 	}
 
+	/**
+	 * @return \XF\Mvc\Reply\AbstractReply
+	 */
 	public function actionHampelGeoblockTest()
 	{
 		$this->setSectionContext('hampelGeoblockTest');

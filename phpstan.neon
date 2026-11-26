@@ -6,7 +6,7 @@ includes:
     - vendor/phpstan/phpstan-mockery/extension.neon
 
 parameters:
-    level: 5
+    level: 6
 
     paths:
         - .
@@ -32,8 +32,8 @@ parameters:
             geoblock: Hampel\Geoblock\SubContainer\Maxmind
         subContainers:
             Hampel\Geoblock\SubContainer\Maxmind:
-                database.canonical: string
-                database.abstracted: string
+                database.canonical: 'string|null'
+                database.abstracted: 'string|null'
                 maxmind: GeoIp2\Database\Reader
                 extractor: Hampel\Geoblock\Maxmind\DatabaseExtractor
 

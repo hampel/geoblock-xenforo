@@ -4,6 +4,11 @@ use XF\Option\AbstractOption;
 
 class Approved extends AbstractOption
 {
+	/**
+	 * @param string $value
+	 *
+	 * @return bool
+	 */
 	public static function verifyOption(&$value, \XF\Entity\Option $option)
 	{
 		if (!empty($value))
@@ -14,11 +19,19 @@ class Approved extends AbstractOption
 		return true;
 	}
 
+	/**
+	 * @return string[]
+	 */
 	public static function get()
 	{
-		return Helper::stringListToArray(\XF::options()->geoblockApproved);
+		return Helper::stringListToArray((string) \XF::options()->geoblockApproved);
 	}
 
+	/**
+	 * @param string|null $isocode
+	 *
+	 * @return bool
+	 */
 	public static function inList($isocode)
 	{
 		return in_array($isocode, self::get());

@@ -30,9 +30,9 @@ use XF\Entity\User;
  */
 class RegistrationEuTest extends TestCase
 {
-	protected $ip = '8.8.8.8';
+	protected string $ip = '8.8.8.8';
 
-	protected function service(?User $user = null)
+	protected function service(?User $user = null): \Hampel\Geoblock\XF\Service\User\Registration
 	{
 		$service = $this->app->service(\XF\Service\User\Registration::class);
 
@@ -46,7 +46,10 @@ class RegistrationEuTest extends TestCase
 		return $service;
 	}
 
-	protected function user($state = 'valid')
+	/**
+	 * @return User&\Mockery\MockInterface
+	 */
+	protected function user(string $state = 'valid')
 	{
 		$user = m::mock(User::class);
 
@@ -57,7 +60,10 @@ class RegistrationEuTest extends TestCase
 		return $user;
 	}
 
-	protected function expectLookup($return)
+	/**
+	 * @return Maxmind&\Mockery\MockInterface
+	 */
+	protected function expectLookup(?\Hampel\Geoblock\IpGeo $return)
 	{
 		return $this->mock('geoblock', Maxmind::class, function ($mock) use ($return) {
 			// a dotted string, never binary - see the class docblock
@@ -70,14 +76,14 @@ class RegistrationEuTest extends TestCase
 		});
 	}
 
-	protected function expectIp()
+	protected function expectIp(): void
 	{
 		$this->mockRequest(function ($mock) {
 			$mock->expects()->getIp(true)->once()->andReturns($this->ip);
 		});
 	}
 
-	public function test_extension_is_applied()
+	public function test_extension_is_applied(): void
 	{
 		$this->assertInstanceOf(
 			\Hampel\Geoblock\XF\Service\User\Registration::class,
@@ -86,7 +92,7 @@ class RegistrationEuTest extends TestCase
 		);
 	}
 
-	public function test_passes_dotted_string_to_lookup()
+	public function test_passes_dotted_string_to_lookup(): void
 	{
 		$this->setOption('geoblockRejectEu', 1);
 		$this->expectIp();
@@ -95,7 +101,7 @@ class RegistrationEuTest extends TestCase
 		$this->service($this->user())->geoblockCheckEu();
 	}
 
-	public function test_rejects_when_in_eu()
+	public function test_rejects_when_in_eu(): void
 	{
 		$this->setOptions(['geoblockRejectEu' => 1, 'geoblockApproved' => '']);
 		$this->expectIp();
@@ -107,7 +113,7 @@ class RegistrationEuTest extends TestCase
 		$this->service($user)->geoblockCheckEu();
 	}
 
-	public function test_approved_list_wins_over_eu()
+	public function test_approved_list_wins_over_eu(): void
 	{
 		$this->setOptions(['geoblockRejectEu' => 1, 'geoblockApproved' => 'DE']);
 		$this->expectIp();
@@ -119,7 +125,7 @@ class RegistrationEuTest extends TestCase
 		$this->service($user)->geoblockCheckEu();
 	}
 
-	public function test_does_not_reject_outside_eu()
+	public function test_does_not_reject_outside_eu(): void
 	{
 		$this->setOptions(['geoblockRejectEu' => 1, 'geoblockApproved' => '']);
 		$this->expectIp();
@@ -131,7 +137,7 @@ class RegistrationEuTest extends TestCase
 		$this->service($user)->geoblockCheckEu();
 	}
 
-	public function test_already_rejected_user_is_left_alone()
+	public function test_already_rejected_user_is_left_alone(): void
 	{
 		$this->setOption('geoblockRejectEu', 1);
 

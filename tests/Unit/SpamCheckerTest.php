@@ -10,13 +10,15 @@ use XF\Spam\AbstractChecker;
 
 class SpamCheckerTest extends TestCase
 {
-	protected $ip;
+	protected string $ip;
 
 	/** @var Maxmind&\Mockery\MockInterface */
 	protected $api;
 
+	/** @var AbstractChecker&\Mockery\MockInterface */
 	protected $checker;
 
+	/** @var \Hampel\Geoblock\Spam\Checker\Geoblock */
 	protected $provider;
 
 	protected function setUp() : void
@@ -36,7 +38,7 @@ class SpamCheckerTest extends TestCase
 		});
 	}
 
-	public function test_getIpGeo_returns_null()
+	public function test_getIpGeo_returns_null(): void
 	{
 		$this->expectIpGeo($this->ip, null);
 
@@ -45,7 +47,7 @@ class SpamCheckerTest extends TestCase
 		$this->provider->check($this->getUser());
 	}
 
-	public function test_IpGeo_in_approved_list()
+	public function test_IpGeo_in_approved_list(): void
 	{
 		$this->expectIpGeo($this->ip, $this->ipgeo());
 
@@ -56,7 +58,7 @@ class SpamCheckerTest extends TestCase
 		$this->provider->check($this->getUser());
 	}
 
-	public function test_IpGeo_in_approved_list_array()
+	public function test_IpGeo_in_approved_list_array(): void
 	{
 		$this->expectIpGeo($this->ip, $this->ipgeo());
 
@@ -67,7 +69,7 @@ class SpamCheckerTest extends TestCase
 		$this->provider->check($this->getUser());
 	}
 
-	public function test_IpGeo_denied_and_moderated()
+	public function test_IpGeo_denied_and_moderated(): void
 	{
 		$this->expectIpGeo($this->ip, $this->ipgeo());
 
@@ -83,7 +85,7 @@ class SpamCheckerTest extends TestCase
 		$this->provider->check($this->getUser());
 	}
 
-	public function test_IpGeo_denied_and_rejected()
+	public function test_IpGeo_denied_and_rejected(): void
 	{
 		$this->expectIpGeo($this->ip, $this->ipgeo());
 
@@ -99,7 +101,7 @@ class SpamCheckerTest extends TestCase
 		$this->provider->check($this->getUser());
 	}
 
-	public function test_IpGeo_neither_allowed_nor_denied()
+	public function test_IpGeo_neither_allowed_nor_denied(): void
 	{
 		$this->expectIpGeo($this->ip, $this->ipgeo());
 
@@ -114,7 +116,7 @@ class SpamCheckerTest extends TestCase
 		$this->provider->check($this->getUser());
 	}
 
-	public function test_IpGeo_neither_allowed_nor_denied_moderate_others()
+	public function test_IpGeo_neither_allowed_nor_denied_moderate_others(): void
 	{
 		$this->expectIpGeo($this->ip, $this->ipgeo());
 
@@ -132,7 +134,7 @@ class SpamCheckerTest extends TestCase
 
 	// --------------------------------------------------------
 
-	protected function expectIpGeo($ip, $return)
+	protected function expectIpGeo(string $ip, ?IpGeo $return): void
 	{
 		$this->api->expects()
 		          ->getIpGeo($ip)
@@ -140,6 +142,9 @@ class SpamCheckerTest extends TestCase
 		          ->andReturns($return);
 	}
 
+	/**
+	 * @return Maxmind&\Mockery\MockInterface
+	 */
 	protected function mockApi()
 	{
 		return $this->mock('geoblock', Maxmind::class, function ($mock) {
@@ -147,12 +152,15 @@ class SpamCheckerTest extends TestCase
 		});
 	}
 
+	/**
+	 * @return User&\Mockery\MockInterface
+	 */
 	protected function getUser()
 	{
 		return m::mock(User::class);
 	}
 
-	protected function ipgeo()
+	protected function ipgeo(): IpGeo
 	{
 		return new IpGeo($this->ip, 'XX', 'Foo');
 	}

@@ -22,13 +22,13 @@ class SecretsDeclarationTest extends TestCase
 
 	private const CREDENTIAL = '/key|token|secret|password|webhook/i';
 
-	public function test_it_declares_this_add_on_only()
+	public function test_it_declares_this_add_on_only(): void
 	{
 		// An entry for another add-on's id would be a claim about code this session has not read.
 		$this->assertSame(['Hampel/Geoblock'], array_keys($this->declarations()));
 	}
 
-	public function test_it_declares_both_halves_of_the_maxmind_credential_and_nothing_else()
+	public function test_it_declares_both_halves_of_the_maxmind_credential_and_nothing_else(): void
 	{
 		// The account id is the username the license key is the password to, on the authenticated
 		// download endpoint. It cannot authenticate on its own, which is the argument for leaving
@@ -36,7 +36,7 @@ class SecretsDeclarationTest extends TestCase
 		$this->assertSame(['geoblockLicenseKey', 'geoblockAccountId'], $this->declared()['options']);
 	}
 
-	public function test_it_claims_no_config_block()
+	public function test_it_claims_no_config_block(): void
 	{
 		// This add-on reads no config.php block of its own. It reads XenForo's tempDataPath, which
 		// is core's to declare: claiming a key we do not own is the same error as declaring another
@@ -44,7 +44,7 @@ class SecretsDeclarationTest extends TestCase
 		$this->assertSame([], $this->declared()['config']);
 	}
 
-	public function test_every_declared_secret_is_an_option_this_add_on_has()
+	public function test_every_declared_secret_is_an_option_this_add_on_has(): void
 	{
 		$problems = [];
 
@@ -70,7 +70,7 @@ class SecretsDeclarationTest extends TestCase
 		$this->assertSame([], $problems);
 	}
 
-	public function test_an_option_that_reads_like_a_credential_is_declared_or_decided()
+	public function test_an_option_that_reads_like_a_credential_is_declared_or_decided(): void
 	{
 		$decided = array_merge(self::NOT_SECRETS, $this->declared()['options']);
 
@@ -103,6 +103,9 @@ class SecretsDeclarationTest extends TestCase
 
 	// ------------------------------------------------------------
 
+	/**
+	 * @return array<string, array<string, mixed>>
+	 */
 	private function declarations(): array
 	{
 		$declarations = [];
@@ -111,11 +114,17 @@ class SecretsDeclarationTest extends TestCase
 		return $declarations;
 	}
 
+	/**
+	 * @return array<string, mixed>
+	 */
 	private function declared(): array
 	{
 		return $this->declarations()['Hampel/Geoblock'] + ['options' => [], 'config' => []];
 	}
 
+	/**
+	 * @return string[]
+	 */
 	private function optionIds(): array
 	{
 		$ids = [];

@@ -14,6 +14,9 @@ use XF\SubContainer\AbstractSubContainer;
 
 class Maxmind extends AbstractSubContainer
 {
+	/**
+	 * @return void
+	 */
 	public function initialize()
 	{
 		$container = $this->container;
@@ -47,6 +50,8 @@ class Maxmind extends AbstractSubContainer
 	 * itself: no license key meant no spam provider registered and no lookup reaching the reader,
 	 * silently. Before 1.5.0 there was no way to get into that state through the add-on; the option
 	 * to manage updates externally is what creates it.
+	 *
+	 * @return bool
 	 */
 	public function isConfigured()
 	{
@@ -56,6 +61,7 @@ class Maxmind extends AbstractSubContainer
 
 	/**
 	 * @param string $ip
+	 * @param bool $bypassCache
 	 *
 	 * @return null|IpGeo
 	 */
@@ -98,11 +104,17 @@ class Maxmind extends AbstractSubContainer
 		return null;
 	}
 
+	/**
+	 * @return string|null
+	 */
 	public function databaseCanonical()
 	{
 		return $this->container['database.canonical'];
 	}
 
+	/**
+	 * @return string|null
+	 */
 	public function databaseAbstracted()
 	{
 		return $this->container['database.abstracted'];
@@ -125,7 +137,7 @@ class Maxmind extends AbstractSubContainer
 	}
 
 	/**
-	 * @param $ip
+	 * @param string $ip
 	 *
 	 * @return IpGeo|null
 	 */
@@ -155,6 +167,11 @@ class Maxmind extends AbstractSubContainer
 		return $this->app->repository('Hampel\Geoblock:GeoIp');
 	}
 
+	/**
+	 * @param string $ip
+	 *
+	 * @return void
+	 */
 	protected function logError(\Exception $e, $ip = '')
 	{
 		\XF::logError('Geoblock: ' . \XF::phrase('geoblock_error', ['ip' => $ip, 'code' => $e->getCode(), 'message' => $e->getMessage()]));
@@ -176,6 +193,9 @@ class Maxmind extends AbstractSubContainer
 		return AccountId::get() !== '';
 	}
 
+	/**
+	 * @return bool Whether a database was downloaded and installed
+	 */
 	public function updateDatabase()
 	{
 		$licenseKey = LicenseKey::get();

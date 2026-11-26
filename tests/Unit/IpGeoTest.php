@@ -7,14 +7,14 @@ use Tests\TestCase;
 
 class IpGeoTest extends TestCase
 {
-	public function test_can_be_created_from_constructor()
+	public function test_can_be_created_from_constructor(): void
 	{
 		$geo = new IpGeo('1.1.1.1', 'AU', 'Australia');
 
 		$this->assertInstanceOf(IpGeo::class, $geo);
 	}
 
-	public function test_has_default_values()
+	public function test_has_default_values(): void
 	{
 		$geo = new IpGeo('1.1.1.1', 'AU', 'Australia');
 
@@ -24,14 +24,14 @@ class IpGeoTest extends TestCase
 		$this->assertEquals(false, $geo->isInEu());
 	}
 
-	public function test_uppercases_iso_code()
+	public function test_uppercases_iso_code(): void
 	{
 		$geo = new IpGeo('1.1.1.1', 'au', 'Australia');
 
 		$this->assertEquals('AU', $geo->getIsoCode());
 	}
 
-	public function test_can_be_created_from_entity()
+	public function test_can_be_created_from_entity(): void
 	{
 		$entity = m::mock('Hampel\Geoblock\Entity\GeoIp');
 		$entity->allows()->get('ip')->andReturns('1.1.1.1');
@@ -49,7 +49,7 @@ class IpGeoTest extends TestCase
 		$this->assertEquals(true, $geo->isInEu());
 	}
 
-	public function test_can_be_created_from_country()
+	public function test_can_be_created_from_country(): void
 	{
 		$raw = json_decode($this->getMockData('1.1.1.1-country.json'), true);
 		$country = new Country($raw);
@@ -64,7 +64,7 @@ class IpGeoTest extends TestCase
 		$this->assertEquals(false, $geo->isInEu());
 	}
 	
-	public function test_can_be_created_from_array()
+	public function test_can_be_created_from_array(): void
 	{
 		$data = [
 			'ip' => '1.1.1.1',
@@ -83,12 +83,12 @@ class IpGeoTest extends TestCase
 		$this->assertEquals(false, $geo->isInEu());
 	}
 
-	public function test_incomplete_array_returns_null()
+	public function test_incomplete_array_returns_null(): void
 	{
 		$this->assertEquals(null, IpGeo::newFromArray([]));
 	}
 
-	public function test_country_has_no_country_record()
+	public function test_country_has_no_country_record(): void
 	{
 		$raw = json_decode($this->getMockData('4.4.4.4-country.json'), true);
 		$country = new Country($raw);
@@ -103,7 +103,7 @@ class IpGeoTest extends TestCase
 		$this->assertEquals(false, $geo->isInEu());
 	}
 
-	public function test_country_has_no_country_or_registered_country_record()
+	public function test_country_has_no_country_or_registered_country_record(): void
 	{
 		$raw = json_decode($this->getMockData('2.2.2.2-country.json'), true);
 		$country = new Country($raw);
@@ -118,7 +118,7 @@ class IpGeoTest extends TestCase
 		$this->assertEquals(false, $geo->isInEu());
 	}
 
-	public function test_country_has_only_continent_record()
+	public function test_country_has_only_continent_record(): void
 	{
 		$raw = json_decode($this->getMockData('3.3.3.3-country.json'), true);
 		$country = new Country($raw);
@@ -133,7 +133,7 @@ class IpGeoTest extends TestCase
 		$this->assertEquals(false, $geo->isInEu());
 	}
 
-	public function test_convert_to_array()
+	public function test_convert_to_array(): void
 	{
 		$raw = json_decode($this->getMockData('1.1.1.1-country.json'), true);
 		$country = new Country($raw);

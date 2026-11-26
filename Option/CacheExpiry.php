@@ -4,8 +4,11 @@ use XF\Option\AbstractOption;
 
 class CacheExpiry extends AbstractOption
 {
+	/**
+	 * @return int Days
+	 */
 	public static function get()
 	{
-		return \XF::options()->geoblockCacheExpiry;
+		return (int) \XF::options()->geoblockCacheExpiry;
 	}
 }

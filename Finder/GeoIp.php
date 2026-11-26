@@ -2,19 +2,22 @@
 
 use XF\Mvc\Entity\Finder;
 
+/**
+ * @extends Finder<\Hampel\Geoblock\Entity\GeoIp>
+ */
 class GeoIp extends Finder
 {
 	/**
-	 * @param $ip
+	 * @param string $ip
 	 *
 	 * @return null|\Hampel\Geoblock\Entity\GeoIp
 	 */
 	public function getGeoIp($ip)
 	{
 		$ip = \XF\Util\Ip::convertIpStringToBinary($ip);
-		if ($ip === false)
+		if (!is_string($ip))
 		{
-			// this will fail later
+			// false on failure, though core declares bool|string; this will fail later
 			$ip = '';
 		}
 
