@@ -215,13 +215,20 @@ The framework's helpers do the heavy lifting: `mockRepository()`, `swap()` (for
 - `GeoIpCacheTest` uses `UsesDatabaseTransactions` against the real connection, because only that
   catches a wrong `varbinary(16)` round trip.
 
-## Two conventions that are easy to leave stale
+## Three conventions that are easy to leave stale
 
 **`Listener::adminApiRedaction()` declares `geoblockLicenseKey` and `geoblockAccountId`**, the two
 halves of one credential — declare the login beside the password. Undeclared, the Admin API
 withholds every text setting. Add or rename an option and the declaration goes stale silently;
 `tests/Unit/SecretsDeclarationTest.php` catches it, and `xenforo-addon-secrets` has the procedure.
 It is not a dependency on the Admin API.
+
+**`geoblock:validate`'s checks live in `Check\HealthCheck`, and the command only renders them.**
+`Listener::adminApiValidate()` declares every public method to the Admin API, which runs them over
+HTTP and returns outcomes only, so its labels are the only text a reader sees. A check added to the
+class is rendered by the command and declared in the same commit, and marked `'api' => true` only
+while it writes, sends and fetches nothing; `tests/Unit/ValidateDeclarationTest.php` catches either
+half missing. A check with nothing to say returns no rows, which the API reports as skipped.
 
 **Every `\XF::logError()` and `logException()` begins with `Geoblock: `.** The commands get it from
 `RendersReport::errorLogPrefix()`; elsewhere it is inline, and `tests/Unit/ErrorLogPrefixTest.php`

@@ -26,6 +26,10 @@ What this add-on touches, what breaks quietly, and which checks a machine can se
   secrets, being the two halves of one MaxMind credential. The event
   is defined by another add-on, so on a forum without it this listener is never fired and costs
   nothing; it is not a dependency.
+* `hampel_admin_api_validate` — declares `geoblock:validate`'s checks, the public methods of
+  `Check\HealthCheck`, so the Admin API can run them over HTTP. All seven are marked safe to run
+  there, since none writes, sends or reaches MaxMind. Not a dependency, for the same reason.
+  `tests/Unit/ValidateDeclarationTest.php` pins the declaration against the class.
 
 **Other artifacts**
 

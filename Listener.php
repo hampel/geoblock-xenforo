@@ -70,4 +70,30 @@ class Listener
 			'options' => ['geoblockLicenseKey', 'geoblockAccountId'],
 		];
 	}
+
+	/**
+	 * Declares the checks geoblock:validate runs, so that the Admin API can run them over HTTP on a
+	 * forum nobody has a shell on. It returns each check's outcome and never a row's text, so the
+	 * label here is the only description a reader sees: it is written for an administrator.
+	 *
+	 * Every check is marked safe to run over the API: each reads options, the filesystem or the
+	 * local database file, and none writes, sends or calls MaxMind. Not a dependency, for the same
+	 * reason as the redaction above. A check added to HealthCheck is declared here in the same
+	 * commit; tests/Unit/ValidateDeclarationTest.php fails until it is.
+	 */
+	public static function adminApiValidate(array &$validators)
+	{
+		$validators['Hampel/Geoblock'] = [
+			'class' => \Hampel\Geoblock\Check\HealthCheck::class,
+			'checks' => [
+				'test_mode' => ['label' => 'Test mode', 'method' => 'testMode', 'api' => true],
+				'updates' => ['label' => 'Automatic database updates', 'method' => 'updates', 'api' => true],
+				'endpoint' => ['label' => 'MaxMind download endpoint', 'method' => 'endpoint', 'api' => true],
+				'database' => ['label' => 'GeoIP database file', 'method' => 'database', 'api' => true],
+				'database_age' => ['label' => 'GeoIP database age', 'method' => 'age', 'api' => true],
+				'lookup' => ['label' => 'Country lookup', 'method' => 'lookup', 'api' => true],
+				'decisions' => ['label' => 'Registrations affected', 'method' => 'decisions', 'api' => true],
+			],
+		];
+	}
 }
