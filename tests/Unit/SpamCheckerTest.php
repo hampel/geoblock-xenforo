@@ -31,7 +31,7 @@ class SpamCheckerTest extends TestCase
 
 		$this->checker = m::mock(AbstractChecker::class);
 
-		$this->provider = new Geoblock($this->checker, $this->app);
+		$this->provider = new Geoblock($this->checker, $this->app());
 
 		$this->mockRequest(function ($mock) {
 			$mock->expects()->getIp(true)->once()->andReturns($this->ip);

@@ -121,6 +121,7 @@ class GeoIpRepoTest extends TestCase
 
 		$ipgeo = $this->repo->getFromDb($ip);
 
+		$this->assertNotNull($ipgeo);
 		$this->assertEquals($ip, $ipgeo->getIp());
 	}
 

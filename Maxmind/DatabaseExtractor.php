@@ -210,7 +210,7 @@ class DatabaseExtractor
 	protected function responseExcerpt($file)
 	{
 		$body = (string) @file_get_contents($file, false, null, 0, 512);
-		$body = trim(preg_replace('/\s+/', ' ', $body));
+		$body = trim(preg_replace('/\s+/', ' ', $body) ?? '');
 
 		if ($body === '' || !preg_match('//u', $body) || preg_match('/[\x00-\x08\x0e-\x1f]/', $body))
 		{
@@ -242,7 +242,9 @@ class DatabaseExtractor
 	 */
 	protected function redactLicenseKey($message)
 	{
-		return preg_replace('/(license_key=)[^&\s]*/i', '$1***', (string) $message);
+		// preg_replace() returns null on failure, and the unredacted message must not be the fallback
+		return preg_replace('/(license_key=)[^&\s]*/i', '$1***', (string) $message)
+			?? '(message withheld: it could not be redacted)';
 	}
 
 	/**

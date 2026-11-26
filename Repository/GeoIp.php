@@ -28,7 +28,7 @@ class GeoIp extends Repository
 
 		if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false)
 		{
-			return new IpGeo($ip, '??', \XF::phrase('geoblock_private_or_reserved'));
+			return new IpGeo((string) $ip, '??', \XF::phrase('geoblock_private_or_reserved'));
 		}
 
 		return null;

@@ -33,7 +33,8 @@ class Maxmind extends AbstractSubContainer
 
 		$container['maxmind'] = function($c)
 		{
-			return new Reader($this->databaseCanonical());
+			// no path is a missing file to the reader, which says so, rather than a TypeError
+			return new Reader((string) $this->databaseCanonical());
 		};
 
 		$container['extractor'] = function(Container $c)
@@ -56,7 +57,7 @@ class Maxmind extends AbstractSubContainer
 	public function isConfigured()
 	{
 		return !empty(DatabasePath::get())
-			&& $this->app->fs()->has($this->databaseAbstracted());
+			&& $this->app->fs()->has((string) $this->databaseAbstracted());
 	}
 
 	/**

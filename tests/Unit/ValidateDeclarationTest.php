@@ -152,7 +152,7 @@ class ValidateDeclarationTest extends TestCase
 	private function mockMmdb(): void
 	{
 		$mockPath = __DIR__ . '/../mock';
-		$geoblock = $this->app->get('geoblock');
+		$geoblock = $this->app()->get('geoblock');
 
 		$this->swap([$geoblock, 'database.canonical'], function ($c) use ($mockPath)
 		{

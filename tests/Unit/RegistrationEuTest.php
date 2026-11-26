@@ -34,7 +34,7 @@ class RegistrationEuTest extends TestCase
 
 	protected function service(?User $user = null): \Hampel\Geoblock\XF\Service\User\Registration
 	{
-		$service = $this->app->service(\XF\Service\User\Registration::class);
+		$service = $this->app()->service(\XF\Service\User\Registration::class);
 
 		if ($user)
 		{

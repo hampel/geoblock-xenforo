@@ -75,7 +75,10 @@ class GeoIpCacheTest extends TestCase
 			'ip' => Ip::convertIpStringToBinary('198.51.100.8'),
 		]);
 
-		$this->assertEquals('NZ', $this->repo->getFromDb('198.51.100.8')->getIsoCode());
+		$geo = $this->repo->getFromDb('198.51.100.8');
+
+		$this->assertNotNull($geo);
+		$this->assertEquals('NZ', $geo->getIsoCode());
 	}
 
 	public function test_updateDb_stamps_the_lookup_date(): void

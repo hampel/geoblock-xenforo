@@ -14,7 +14,7 @@ class IpGeo
 	/**
 	 * @param string $ip
 	 * @param string $iso_code
-	 * @param string|\XF\Phrase $name
+	 * @param string|\XF\Phrase|null $name Null, from a record without one, becomes ''
 	 * @param bool|null $eu Null where the record does not say
 	 */
 	public function __construct($ip, $iso_code, $name, $eu = false)

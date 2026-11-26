@@ -141,7 +141,7 @@ class HealthCheck
 			return [[self::FAIL, 'database file', "not found at {$geoblock->databaseAbstracted()}"]];
 		}
 
-		return [[self::OK, 'database file', $geoblock->databaseAbstracted()]];
+		return [[self::OK, 'database file', (string) $geoblock->databaseAbstracted()]];
 	}
 
 	/**

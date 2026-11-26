@@ -310,7 +310,7 @@ class CommandsTest extends TestCase
 		$this->mockMmdb();
 		$this->setOptions(['geoblockDenied' => 'CN']);
 
-		$geoblock = $this->app->get('geoblock');
+		$geoblock = $this->app()->get('geoblock');
 		$this->swap([$geoblock, 'database.canonical'], function ($c)
 		{
 			return __DIR__ . '/../mock/au-country.json';
@@ -354,7 +354,7 @@ class CommandsTest extends TestCase
 	private function mockMmdb(): void
 	{
 		$mockPath = __DIR__ . '/../mock';
-		$geoblock = $this->app->get('geoblock');
+		$geoblock = $this->app()->get('geoblock');
 
 		$this->swap([$geoblock, 'database.canonical'], function ($c) use ($mockPath)
 		{
