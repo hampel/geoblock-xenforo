@@ -8,7 +8,7 @@
 	"require-dev": {
 		"hampel/xenforo-test-framework": "^5.0",
 		"league/flysystem-memory": "^1.0",
-		"hampel/xenforo-phpstan": "^0.11",
+		"hampel/xenforo-phpstan": "^1.0",
 		"phpstan/phpstan-mockery": "^2.0"
 	},
     "autoload-dev": {
