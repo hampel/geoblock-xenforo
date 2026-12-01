@@ -243,7 +243,7 @@ class DatabaseExtractorTest extends TestCase
 
 		$this->assertTrue($this->extractor->updateDatabase('key_foo', $this->dest, '123456'));
 
-		$requests = $this->httpRequests();
+		$requests = array_values($this->getHttpRequests());
 
 		$this->assertCount(2, $requests, 'the redirect was not followed, so nothing here was proved');
 		$this->assertSame('Basic ' . base64_encode('123456:key_foo'),
@@ -388,9 +388,7 @@ class DatabaseExtractorTest extends TestCase
 
 		foreach ($this->getErrors() AS $error)
 		{
-			// each entry is the array the error fake records, 'message' always among it
-			$message = is_array($error) ? ($error['message'] ?? '') : '';
-			$logged .= is_string($message) ? $message : '';
+			$logged .= $error['message'];
 		}
 
 		return $logged;
@@ -402,7 +400,7 @@ class DatabaseExtractorTest extends TestCase
 		$urls = array_map(function (RequestInterface $request)
 		{
 			return (string) $request->getUri();
-		}, $this->httpRequests());
+		}, array_values($this->getHttpRequests()));
 
 		return implode(' ', $urls);
 	}
@@ -427,17 +425,4 @@ class DatabaseExtractorTest extends TestCase
 		return sprintf($format, 'internal-data://') . '/maxmind';
 	}
 
-	/**
-	 * The faked client's requests, checked to be requests, since the framework returns a bare array.
-	 *
-	 * @return list<RequestInterface>
-	 */
-	protected function httpRequests(): array
-	{
-		$requests = array_values($this->getHttpRequests());
-		$this->assertContainsOnlyInstancesOf(RequestInterface::class, $requests);
-
-		/** @var list<RequestInterface> $requests */
-		return $requests;
-	}
 }

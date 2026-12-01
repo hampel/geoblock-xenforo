@@ -24,9 +24,7 @@ class DatabasePath extends AbstractOption
 		/** @var string $internalData */
 		$internalData = \XF::config('internalDataPath');
 
-		$canonical = File::canonicalizePath(sprintf("%s/%s", $internalData, $path));
-
-		return is_string($canonical) ? $canonical : null;
+		return File::canonicalizePath(sprintf("%s/%s", $internalData, $path));
 	}
 
 	/**

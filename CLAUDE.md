@@ -233,7 +233,7 @@ reads.
   `Thing&MockInterface`; on a bare `MockInterface`, which is what the framework's `mockRepository()`
   and `mockFinder()` closures receive, it is `method.notFound` and everything chained after it is
   `mixed`. The two are the same expectation to Mockery.
-- **Where core returns `mixed` and the value is always one type** — `getIp()`, `config()`,
+- **Where core returns `mixed` and the value is always one type** — `config()` and
   `getValue()` on a binary column — an inline `@var` says so with the reason. Where it can
   genuinely be something else, check it.
 
