@@ -3,5 +3,6 @@ vendor/
 _releases/
 .phpunit.cache/
 .phpunit.result.cache
+.phpstan.cache/
 CLAUDE.local.md
 .claude-local-history.md

@@ -10,6 +10,9 @@ parameters:
     # ignores in the tests and no baseline.
     level: max
 
+    # The add-on's own result cache; without it every add-on on the machine shares one.
+    tmpDir: .phpstan.cache
+
     paths:
         - .
 
