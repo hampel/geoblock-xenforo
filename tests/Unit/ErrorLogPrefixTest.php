@@ -103,9 +103,11 @@ class ErrorLogPrefixTest extends TestCase
 				continue;
 			}
 
-			// the add-on's own source only: vendor/ is other people's and tests/ may quote a
-			// message deliberately
-			if (strpos($relative, 'vendor/') === 0 || strpos($relative, 'tests/') === 0)
+			// the add-on's own source only: vendor/ is other people's, tests/ may quote a
+			// message deliberately, and a dot directory is a tool's - PHPStan's result cache
+			// quotes every logException() call it has analysed
+			if (strpos($relative, 'vendor/') === 0 || strpos($relative, 'tests/') === 0
+				|| preg_match('#(^|/)\.#', $relative))
 			{
 				continue;
 			}
