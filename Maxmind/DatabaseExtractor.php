@@ -273,7 +273,13 @@ class DatabaseExtractor
 	 */
 	protected function extractDatabase($source, $dest)
 	{
-		stream_wrapper_restore('phar');
+		// XenForo unregisters phar at start; restoring a wrapper that is already registered - by an
+		// earlier download in this process, or by another add-on - is an E_NOTICE, which XenForo
+		// turns into an exception
+		if (!in_array('phar', stream_get_wrappers(), true))
+		{
+			stream_wrapper_restore('phar');
+		}
 
 		try
 		{

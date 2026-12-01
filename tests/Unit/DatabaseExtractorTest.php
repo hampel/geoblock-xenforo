@@ -103,6 +103,22 @@ class DatabaseExtractorTest extends TestCase
 		$this->assertHttpRequestSentTimes(1);
 	}
 
+	/**
+	 * The first download restores the phar wrapper XenForo unregisters, so the second finds it
+	 * already registered - as it does when another add-on restored it first. Restoring it again is
+	 * an E_NOTICE, which XenForo turns into an exception.
+	 */
+	public function test_a_second_download_in_one_process_still_extracts(): void
+	{
+		$this->fakesHttp([
+			new Response(200, [], $this->archive()),
+			new Response(200, [], $this->archive()),
+		], true);
+
+		$this->assertTrue($this->extractor->updateDatabase('key_foo', $this->dest));
+		$this->assertTrue($this->extractor->updateDatabase('key_foo', $this->dest));
+	}
+
 	public function test_edition_and_suffix_setters_change_what_is_requested(): void
 	{
 		$this->fakesHttp([new Response(200, [], $this->archive())], true);
