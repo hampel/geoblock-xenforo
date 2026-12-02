@@ -316,7 +316,6 @@ class DatabaseExtractor
 	{
 		$fs = $this->app->fs();
 
-		/** @var array<int, array{type: string, path: string, filesystem: string, extension?: string}> $contents flysystem 1.x's listing, which its MountManager does not type */
 		$contents = $fs->listContents($source, true);
 
 		foreach ($contents as $object)
